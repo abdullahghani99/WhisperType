@@ -291,3 +291,20 @@ all content words survive. Restore it only when the preceding final clause is
 otherwise aligned, and keep surrounding cleanup. Quotes, reported speech, explicit
 corrections and changed contexts require separate evidence; a passing narrow
 recipient repair does not close those broader mechanisms.
+
+
+## Opposing reasons in meeting summaries
+
+A proposal and an objection can mention the same topic while supporting opposite
+positions. The notes renderer checks a narrowly aligned case where a summary
+attaches an explicit opposing speaker’s reason to the named proposer. It removes
+that unsupported purpose and appends the source speaker’s exact objection and
+reason. It does not generate a replacement explanation or change the model prompt.
+
+The repair requires adjacent, same-speaker source passages and a unique match for
+the named proposer, topic and rationale. Shared reasons, withdrawn objections,
+quoted or hypothetical speech, uncertain speakers and unmatched topics remain
+unchanged. The repaired summary must fit the existing length limit. Acceptance
+requires actual complete-output improvement and independent source-based meeting
+nonregression, including retained commitments and requests. This bounded repair
+does not close broader summary fidelity, speaker separation or timing recall.

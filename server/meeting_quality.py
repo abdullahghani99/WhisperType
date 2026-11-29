@@ -159,6 +159,60 @@ def ground_naming_proposal(source, summary):
     return summary
 
 
+def ground_opposition_rationale(source, summary):
+    """Separate a named proposal from another speaker's explicit opposing reason.
+
+    Require adjacent, same-speaker opposition and reason passages, a uniquely
+    aligned topic and rationale, and no support for that reason by the proposer.
+    Quote the source exchange rather than inventing a replacement explanation.
+    """
+    if re.search(r'["“”]', summary): return summary
+    def terms(text):
+        result = set()
+        for word in re.findall(r'[a-z]+', text.casefold()):
+            if len(word) > 5 and word.endswith('ing'):
+                word = word[:-3]
+                if len(word)>2 and word[-1]==word[-2]: word=word[:-1]
+            if word not in {'the','a','an','to','of','for','with','on','in','and','or','it','this','that','be','is','are','using','use'}:
+                result.add(word)
+        return result
+    candidates=[]
+    for i,row in enumerate(source[:-1]):
+        reason=source[i+1]; speaker=row['speaker']
+        if not speaker or speaker.startswith(('Speaker ', 'Uncertain')) or reason['speaker']!=speaker: continue
+        if not re.search(r'\b(?:which I disagree with|I disagree with)\b',row['text'],re.I): continue
+        if not re.match(r'^(?:And )?(?:the reason being is|my reason is)\b',reason['text'],re.I): continue
+        context=row['text']+' '+reason['text']
+        if re.search(r'["“”]|\b(?:if|unless|suppose|hypothetical|example|quote|not|never|maybe)\b',context,re.I): continue
+        purpose=re.search(r'\b(?:prevent|avoid|reduce|save|protect)\b[^.!?]+',reason['text'],re.I)
+        if not purpose: continue
+        rationale=terms(purpose[0])
+        if len(rationale)<3: continue
+        if any(re.search(r'\b(?:withdraw|retract|correction|now (?:support|agree))\b',r['text'],re.I) for r in source[i+2:] if r['speaker']==speaker): continue
+        for proposer in {r['speaker'] for r in source if r['speaker'] and r['speaker']!=speaker}:
+            if not re.search(r'(?<!\w)'+re.escape(proposer)+r"(?:['’]s)?\b",row['text'],re.I): continue
+            pattern=(r'(?<!\w)'+re.escape(proposer)+r' (?:initially )?(?:proposed|suggested) '
+                     r'(?P<topic>[^.!?;,]{3,90}?) (?P<cause>to (?:prevent|avoid|reduce|save|protect) [^.!?;,]{3,90})(?=[.!?;,]|$)')
+            for hit in re.finditer(pattern,summary,re.I):
+                prefix=summary[:hit.start()].rstrip()
+                if prefix and prefix[-1]not in'.!?': continue
+                topic=terms(hit['topic'])-{'proposed','suggested'}
+                if not topic or not topic<=terms(row['text']): continue
+                if terms(hit['cause'])!=rationale: continue
+                proposer_rows=[r for r in source if r['speaker']==proposer]
+                if not any(topic<=terms(r['text']) for r in proposer_rows): continue
+                # The same rationale may legitimately support both positions.
+                if any(rationale<=terms(r['text']) for r in proposer_rows): continue
+                candidates.append((hit,row,reason))
+    if len(candidates)!=1: return summary
+    hit,row,reason=candidates[0]
+    repaired=summary[:hit.start('cause')].rstrip()+summary[hit.end('cause'):]
+    quote=row['text']+' '+reason['text']
+    repaired=repaired.rstrip()+' '+row['speaker']+' said: “'+quote+'”'
+    # Never let the renderer drop an oversized repaired summary altogether.
+    return repaired if len(repaired.split())<=160 else summary
+
+
 def numbered_alignment_state(source):
     """Read latest numbered definitions and explicit unresolved references.
 
@@ -371,7 +425,7 @@ def selected_notes(source, response):
             text=norm(excerpt)
             if not text or text in seen or (key=='summary' and text in dedicated): continue
             if key=='summary':
-                text=qualify_numbered_alignment(source,ground_naming_proposal(source,retain_disputed_numeric_estimate(source,restore_future_summary_attribution(source,text))))
+                text=ground_opposition_rationale(source,qualify_numbered_alignment(source,ground_naming_proposal(source,retain_disputed_numeric_estimate(source,restore_future_summary_attribution(source,text)))))
                 all_source=' '.join(row['speaker']+' '+row['text'] for row in source)
                 numbers=re.findall(r'(?<!\w)\d+(?:[.,]\d+)*(?:%|\b)',text)
                 source_numbers={n.replace(',','') for n in re.findall(r'(?<!\w)\d+(?:[.,]\d+)*(?:%|\b)',all_source)}

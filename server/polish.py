@@ -1588,6 +1588,42 @@ def restore_duration_emphasis(source, output):
     return output[:out[j].end()] + ' and ' + out[j][0] + output[out[j].end():]
 
 
+def restore_exclamatory_run(source, output):
+    """Retain a uniquely aligned, standalone comma-separated emphatic run.
+
+    Both sides must still express the same repeated exclamation. An unfinished
+    clause, ordinary word restart or paraphrase is not enough to restore words.
+    """
+    if re.search(r'["“”`]|(?<!\w)\'|\b(?:sorry|correction|instead|rather|verbatim|quote)\b|\bI mean\b', source + output, re.I):
+        return output
+    pattern = r'(?<!\S)(?P<run>(?P<word>[a-z]{2,20})(?:,\s*(?P=word)){1,11})!'
+    def runs(text):
+        return [m for m in re.finditer(pattern, text, re.I)
+                if not text[:m.start()].rstrip() or text[:m.start()].rstrip()[-1] in '.!?']
+    src, dst = runs(source), runs(output)
+    edits = []
+    for original in src:
+        count = len(words(original['run']))
+        if not 3 <= count <= 8: continue
+        word = original['word'].casefold()
+        if word in {'the', 'and', 'but', 'we', 'you', 'they', 'he', 'she', 'it',
+                    'is', 'are', 'was', 'were', 'of', 'to', 'this', 'that'}: continue
+        if sum(m['word'].casefold() == word for m in src) != 1: continue
+        matches = [m for m in dst if m['word'].casefold() == word]
+        if len(matches) != 1: continue
+        target = matches[0]
+        if not 2 <= len(words(target['run'])) < count: continue
+        before = words(source[:original.start()])[-2:]
+        after = words(source[original.end():])[:2]
+        if words(output[:target.start()])[-2:] != before: continue
+        if words(output[target.end():])[:2] != after: continue
+        replacement = target['run'][0] + original['run'][1:]
+        edits.append((target.start('run'), target.end('run'), replacement))
+    for start, end, replacement in reversed(edits):
+        output = output[:start] + replacement + output[end:]
+    return output
+
+
 def restore_repeated_emphasis(source, output):
     """Restore a lost repeated intensifier using unique unchanged word anchors."""
     token = r"[^\W_]+(?:['’][^\W_]+)*"
@@ -2639,6 +2675,7 @@ def copyedit(text, generate, examples=(), known_terms=()):
                          (repair_remaining_duration, 'remaining_duration'),
                          (repair_nominal_boundaries, 'nominal_boundary'),
                          (restore_repeated_emphasis, 'repeated_emphasis'),
+                         (restore_exclamatory_run, 'exclamatory_run'),
                          (restore_duration_emphasis, 'duration_emphasis'),
                          (restore_explicit_inclusive_scope, 'inclusive_scope'),
                          (restore_distinct_coordinated_predicate, 'distinct_coordinated_predicate'),

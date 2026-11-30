@@ -308,3 +308,19 @@ unchanged. The repaired summary must fit the existing length limit. Acceptance
 requires actual complete-output improvement and independent source-based meeting
 nonregression, including retained commitments and requests. This bounded repair
 does not close broader summary fidelity, speaker separation or timing recall.
+
+
+## Standalone repeated exclamations
+
+When a source contains three to eight comma-separated repetitions as a standalone
+exclamation, a shortened output can lose deliberate emphasis. The repair restores
+the source count only when the output still contains at least two repetitions of
+the same word, the exclamation remains, and neighboring words align uniquely.
+It retains other accepted cleanup and adds no generation call.
+
+Ordinary grammatical restarts, function-word fragments, quoted or corrected speech,
+changed context, paraphrases and single-word outputs abstain. This is a bounded
+source-preservation repair; it does not establish that every ASR repetition was
+intentional. Other repetition mechanisms and ambiguous spoken fragments remain
+separate work. Promotion requires full actual comparisons and fresh source-based
+meaning, cleanup and latency checks, followed by normal idle release verification.

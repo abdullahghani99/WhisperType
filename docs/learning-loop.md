@@ -324,3 +324,20 @@ source-preservation repair; it does not establish that every ASR repetition was
 intentional. Other repetition mechanisms and ambiguous spoken fragments remain
 separate work. Promotion requires full actual comparisons and fresh source-based
 meaning, cleanup and latency checks, followed by normal idle release verification.
+
+
+## Relative-time meeting commitments
+
+A complete first-person action promise can begin with an explicit numeric
+“in” or “after” minute/hour duration. Recover the full source quotation rather
+than dropping its timing or calculating a deadline. Keep same-sentence conditions
+and preceding conditional questions. Uncertain speakers, predictions, quotations,
+hypothetical examples, incomplete objects and nearby revisions do not qualify
+for this automatic recovery.
+
+Validate complete actual notes against their source, including later task-object
+or timing changes. Retaining one omitted promise does not resolve all regional
+qualifications, chronology, identity corrections or speaker attribution. Prompt
+changes that improve an entity name while inventing facts or losing commitments
+must remain rejected. Keep each unfinished mechanism in the private backlog and
+rotate to independent repairs when one approach fails.

@@ -376,6 +376,27 @@ def interrupted_request_excerpts(source, rendered):
     return [turn['speaker']+': “'+turn['text']+'”' for turn in candidates[0]]
 
 
+def timed_commitment_body(source, index):
+    """Recognize a bounded relative-time prefix while retaining the full quote.
+
+    The duration is never interpreted or converted into a deadline. Questions,
+    uncertain ownership and nearby revisions abstain from automatic recovery.
+    """
+    row = source[index]
+    text = row['text']
+    if not row['speaker'] or row['speaker'].startswith('Uncertain') or not text.endswith('.') or '?' in text:
+        return ''
+    match = re.fullmatch(r"(?:(?:okay|ok|yes|sure),\s*){0,2}(?:after|in) \d{1,3} (?:minutes?|hours?),\s*(?P<body>.+)", text, re.I)
+    if not match:
+        return ''
+    # A revised time/action needs wider interpretation. Do not restore the old
+    # promise alongside a later correction merely because it looks complete.
+    for following in source[index+1:index+5]:
+        if following['speaker'] == row['speaker'] and re.search(r"\b(?:actually|instead|correction|withdraw|retract|cancel|no longer|not needed)\b|\b(?:I|we)(?:['’]ll| will)\b", following['text'], re.I):
+            return ''
+    return match['body']
+
+
 def selected_notes(source, response):
     """Render validated excerpts for commitments; keep summaries readable."""
     body = re.sub(r'^```(?:json)?\s*|\s*```$', '', response.strip())
@@ -410,7 +431,7 @@ def selected_notes(source, response):
         if previous and previous['speaker']==row['speaker']:context=previous['text']+' '+context
         contextual_hypothesis=bool(previous and previous['speaker']==row['speaker'] and re.search(r'\b(?:if|unless|said|quoted|suppose|imagine)\b',previous['text'],re.I))
         incomplete = bool(re.search(r"(?:send|share|give|provide|deliver|submit) (?:it )?(?:you|him|her|them|us)?[.!?]?$",text,re.I))
-        if not incomplete and not contextual_hypothesis and row['speaker'] and len(text.split())<=90 and (commitment.search(text) or change) and not re.search(r'\b(?:example|hypothetical|imagine|suppose|quoted|maybe|probably|might)\b',context,re.I):
+        if not incomplete and not contextual_hypothesis and row['speaker'] and len(text.split())<=90 and (commitment.search(text) or commitment.search(timed_commitment_body(source,index)) or change) and not re.search(r'\b(?:example|hypothetical|imagine|suppose|quoted|maybe|probably|might)\b',context,re.I):
             selected['action_items']=[item for item in selected['action_items'] if item not in text]
             selected['action_items'].append(text)
     def norm(text): return re.sub(r'\s+', ' ', text).strip()

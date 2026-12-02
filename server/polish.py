@@ -1216,6 +1216,32 @@ def restore_explicit_relation_spans(source, output):
     return output
 
 
+def restore_attempt_capability(source, output):
+    """Keep an explicit capability qualification in an aligned future attempt.
+
+    Match the same actor, optional additive word and entire surviving predicate.
+    Quotation, correction, changed subjects and changed clause scope abstain.
+    """
+    if re.search(r'["“”`]|\b(?:sorry|correction|instead|rather|actually|i mean|said|asked|quote|suppose|imagine)\b', source, re.I):
+        return output
+    if re.search(r"(?<!\w)['‘]|['’](?!\w)", source):
+        return output
+    actor = r"(?P<actor>we|I)(?:['’]ll| will) (?P<also>also )?try"
+    pattern = re.compile(r"\b"+actor+r" if (?P<condition>we|I) can (?:you know )?(?P<tail>[^.!?;]+)", re.I)
+    matches = list(pattern.finditer(source))
+    if len(matches) != 1:
+        return output
+    match = matches[0]
+    if match['actor'].casefold() != match['condition'].casefold() or len(words(match['tail'])) < 2:
+        return output
+    target = re.compile(r"\b"+re.escape(match['actor'])+r"(?:['’]ll| will) "+re.escape(match['also'] or '')+r"try (?P<to>to) (?P<tail>[^.!?;]+)", re.I)
+    candidates = [m for m in target.finditer(output) if words(m['tail']) == words(match['tail'])]
+    if len(candidates) != 1:
+        return output
+    found = candidates[0]
+    return output[:found.start('to')]+'if '+match['condition']+' can'+output[found.end('to'):]
+
+
 def restore_closed_qualifiers(source, output):
     """Restore explicit emphasis/uncertainty only in a unique aligned gap.
 
@@ -2670,6 +2696,7 @@ def copyedit(text, generate, examples=(), known_terms=()):
                          (restore_merged_what_questions, 'merged_what_questions'),
                          (restore_explicit_relation_spans, 'explicit_relation_span'),
                          (restore_closed_qualifiers, 'closed_qualifier'),
+                         (restore_attempt_capability, 'attempt_capability'),
                          (repair_explicit_tail_boundaries, 'explicit_tail_boundary'),
                          (repair_aligned_clause_punctuation, 'aligned_clause_punctuation'),
                          (repair_remaining_duration, 'remaining_duration'),

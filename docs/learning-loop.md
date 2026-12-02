@@ -341,3 +341,15 @@ qualifications, chronology, identity corrections or speaker attribution. Prompt
 changes that improve an entity name while inventing facts or losing commitments
 must remain rejected. Keep each unfinished mechanism in the private backlog and
 rotate to independent repairs when one approach fails.
+
+
+## Capability qualifications in future attempts
+
+An explicit capability qualification can disappear when a future “try if we can”
+clause becomes “try to.” Restore it only when the actor, optional additive word
+and complete surviving predicate align uniquely. Keep other accepted cleanup;
+quotations, reported speech, corrections and changed scope abstain. This bounded
+repair does not certify all uncertainty or condition handling. Previously consumed
+failure cases can support reproduction, but remain excluded from training and
+cannot count as fresh evaluation again. Freeze independent source contracts and
+compare complete outputs before release.

@@ -353,3 +353,19 @@ repair does not certify all uncertainty or condition handling. Previously consum
 failure cases can support reproduction, but remain excluded from training and
 cannot count as fresh evaluation again. Freeze independent source contracts and
 compare complete outputs before release.
+
+
+## Weight acceptance and extra fees in meeting notes
+
+A statement that parcels have no weight limit can still be qualified by regional
+thresholds and extra charges. Retain a unique adjacent, same-speaker qualification
+as an exact source quotation when a summary omits the fee context. Keep noisy
+threshold examples as the speaker stated them rather than inferring tariff facts.
+Existing summaries and commitments remain, and no model call is added.
+
+Historical or contrasting services, corrections, quotations, hypothetical contexts,
+uncertain speakers, multiple candidates and expansions beyond the summary limit
+abstain. This closes only the aligned threshold/fee excerpt mechanism. Broader
+service scope, chronology and speaker identity remain separate work. Full actual
+comparisons and independent source-based nonregression precede normal idle release;
+finite tests do not establish universal quality or Wispr parity.

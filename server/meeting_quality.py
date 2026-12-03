@@ -236,6 +236,36 @@ def numbered_alignment_state(source):
     return definitions, reference
 
 
+
+def retain_weight_fee_qualification(source, summary):
+    """Retain a unique same-speaker threshold/fee qualification as an exact quote.
+
+    Weight acceptance is distinct from charging above a threshold. Do not infer
+    tariff facts from noisy source examples or apply one service's terms to another.
+    """
+    claim = r'\bno (?:weight limits?|limits? on (?:the )?weight)\b'
+    if len(re.findall(claim, summary, re.I)) != 1: return summary
+    if re.search(r'["“”]|\b(?:fee|fees|charge|charges|surcharge|surcharges|except|unless|disputed)\b', summary, re.I): return summary
+    candidates = []
+    for i, row in enumerate(source[:-1]):
+        text = row['text']; following = source[i+1]
+        if not row['speaker'] or 'uncertain' in row['speaker'].casefold(): continue
+        if following['speaker'] != row['speaker']: continue
+        if not re.search(r'\bno (?:restrictions on (?:the )?weight limit|weight limits?|limit to (?:the )?weight)\b', text, re.I): continue
+        if not re.search(r'\bif\b.*\bexceeds?\b.*\b\d+(?:\.\d+)?\s*kg\b', text, re.I): continue
+        if not re.fullmatch(r'We (?:will )?(?:calculate|charge|apply) [^.!?]*\b(?:extra charge|extra fee|surcharge)\b[^.!?]*\bweight\b[^.!?]*[.]?', following['text'], re.I): continue
+        context = ' '.join(x['text'] for x in source[max(0,i-2):i+4])
+        if re.search(r'[?"“”]', text+' '+following['text']): continue
+        if re.search(r'\b(?:suppose|imagine|hypothetical|said|quoted|withdraw|retract|correction|actually|instead|waive|waived)\b', context, re.I): continue
+        # Distinct named services can have different fees; do not merge them.
+        if re.search(r'\b(?:different services|other service|another service|unlike|whereas|(?:old|previous|former|new) (?:service|policy|tariff|rates?)|used to)\b', ' '.join(x['text'] for x in source), re.I): continue
+        candidates.append((row, following))
+    if len(candidates) != 1: return summary
+    row, following = candidates[0]
+    quote = row['text']+' '+following['text']
+    repaired = summary.rstrip()+' '+row['speaker']+' said: “'+quote+'”'
+    return repaired if len(repaired.split()) <= 160 else summary
+
 def qualify_numbered_alignment(source, summary):
     """Qualify a compound date agreement using unique chronological evidence."""
     if re.search(r'["“”]', summary): return summary
@@ -447,6 +477,7 @@ def selected_notes(source, response):
             if not text or text in seen or (key=='summary' and text in dedicated): continue
             if key=='summary':
                 text=ground_opposition_rationale(source,qualify_numbered_alignment(source,ground_naming_proposal(source,retain_disputed_numeric_estimate(source,restore_future_summary_attribution(source,text)))))
+                text=retain_weight_fee_qualification(source,text)
                 all_source=' '.join(row['speaker']+' '+row['text'] for row in source)
                 numbers=re.findall(r'(?<!\w)\d+(?:[.,]\d+)*(?:%|\b)',text)
                 source_numbers={n.replace(',','') for n in re.findall(r'(?<!\w)\d+(?:[.,]\d+)*(?:%|\b)',all_source)}

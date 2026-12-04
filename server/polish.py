@@ -2675,6 +2675,49 @@ def restore_terminal_recipient(source, output):
     return output[:b.start('person')] + a['person'] + output[b.end('person'):]
 
 
+def restore_past_fact_after_abandoned_obligation(source, output):
+    """Keep completed past clauses after an explicitly abandoned obligation.
+
+    Only a terminal same-actor, repeated-past-verb restart qualifies. The model
+    must have merged that exact tail into the abandoned obligation; all earlier
+    words must align. Do not infer a correction, quotation or conditional scope.
+    """
+    if re.search(r'["“”`]|\b(?:sorry|correction|rather|instead|i mean|forget|ignore|'
+                 r'retract|withdraw|actually no|said|says|asked|told|quote|if|unless|'
+                 r'whether|suppose|maybe|perhaps|not|never)\b', source + output, re.I):
+        return output
+    if re.search(r"(?<!\w)[‘']|[’'](?!\w)", source + output): return output
+    frame = r"that(?:['’]s| is)"
+    pattern = (r'(?P<abandoned>'+frame+r' why (?P<actor>we|they|you|I) '
+               r'(?:have|need) to)(?:\.{3}|…)\s+'
+               r'(?P<facts>'+frame+r' (?:where|when|how) (?P=actor) '
+               r'(?P<past>[a-z]{3,}ed)\.\s+(?P=actor) (?P=past) '
+               r'(?P<tail>[a-z]+(?:[ ,]+[a-z]+){0,11})\.)\s*$')
+    matches = list(re.finditer(pattern, source, re.I))
+    if len(matches) != 1: return output
+    match = matches[0]
+    if match.start() and source[:match.start()].rstrip()[-1] not in '.!?': return output
+    # Restrict regular forms to unambiguous spellings; doubling/irregular verbs
+    # and ambiguous inflections need their own evidence.
+    past = match['past'].lower()
+    base = past[:-2]
+    if not base or base[-1] in 'aeiou' or (len(base)>1 and base[-1]==base[-2]): return output
+    tail = words(match['tail'])
+    if set(tail) & {'and','or','but','because','since','before','after','will','would','could','should'}:
+        return output
+    prefix = words(source[:match.start()])
+    wanted = words(match['abandoned']) + [base]
+    # A dropped deictic object may accompany the same erroneous merger. Restore
+    # its exact source wording, never an inferred replacement.
+    tails = [tail]
+    if tail and tail[0] in {'this','that','it'}: tails.append(tail[1:])
+    if words(output) not in [prefix + wanted + t for t in tails]: return output
+    target = re.escape(match['abandoned']) + r'\s+' + re.escape(base) + r'\b[^.!?]*\.\s*$'
+    hit = re.search(target, output, re.I)
+    if not hit or words(output[:hit.start()]) != prefix: return output
+    return output[:hit.start()] + match['facts']
+
+
 def copyedit(text, generate, examples=(), known_terms=()):
     output, diagnostics = _copyedit(text, generate, examples, known_terms)
     source = clean_stutters(text)
@@ -2738,7 +2781,8 @@ def copyedit(text, generate, examples=(), known_terms=()):
                          (repair_numeric_rating_punctuation, 'numeric_rating_punctuation'),
                          (restore_coordinated_update_topic, 'coordinated_update_topic'),
                          (restore_question_before_alternative, 'question_before_alternative'),
-                         (restore_terminal_recipient, 'terminal_recipient')]:
+                         (restore_terminal_recipient, 'terminal_recipient'),
+                         (restore_past_fact_after_abandoned_obligation, 'past_fact_after_restart')]:
         candidate = repair(text if repair is remove_stranded_filler_comma else source, output)
         reason = rejection_reason(source, candidate, known_terms) if candidate != output else None
         if candidate != output and reason == 'content_or_order' and repair is repair_conditional_restart:

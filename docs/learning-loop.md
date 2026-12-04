@@ -369,3 +369,18 @@ abstain. This closes only the aligned threshold/fee excerpt mechanism. Broader
 service scope, chronology and speaker identity remain separate work. Full actual
 comparisons and independent source-based nonregression precede normal idle release;
 finite tests do not establish universal quality or Wispr parity.
+
+
+## Completed facts after an abandoned obligation
+
+A false start ending in an ellipsis must not turn a subsequent completed past
+statement into a future requirement. A bounded repair retains two terminal
+same-actor past clauses when a repeated regular verb was merged into the
+abandoned obligation. It restores only exact source wording and preserves the
+aligned preceding output, without another model call.
+
+Corrections, quotations, conditions, changed actors or predicates, ambiguous
+verb forms and unmatched context abstain. This closes only an evidenced restart
+mechanism; arbitrary fragments, past/future corrections, uncertainty and question
+boundaries remain separate work. Full-output comparisons, legitimate-cleanup
+controls and a fresh reserved source-preservation gate are required for release.

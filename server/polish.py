@@ -2718,6 +2718,31 @@ def restore_past_fact_after_abandoned_obligation(source, output):
     return output[:hit.start()] + match['facts']
 
 
+def repair_first_of_all_attachment(source, output):
+    """Keep a terminal ordering adjunct with its aligned first question.
+
+    An introduced break before 'first of all and then' misattaches the adjunct
+    to the second question. Only a complete source question and an otherwise
+    aligned two-question output qualify; quotes and corrections abstain.
+    """
+    if re.search(r'["“”`]|\b(?:sorry|correction|i mean|instead|rather|quote|heading|title)\b', source + output, re.I):
+        return output
+    if re.search(r"(?<!\w)[‘']|[’'](?!\w)", source + output): return output
+    opening = r'(?:how|what|when|where|why|which) (?:do|does|did|can|could|should|will|would|is|are|was|were) '
+    pattern = r'(?:^|(?<=[.!?]))\s*(?P<question>'+opening+r'[^.!?;:\n]{3,160} first of all and then '+opening+r'[^.!?;:\n]{3,100})\?'
+    matches = list(re.finditer(pattern, source, re.I))
+    if len(matches) != 1: return output
+    match = matches[0]
+    # A grammatical article insertion is allowed; every other word must align.
+    normalized = lambda value: [w for w in words(value) if w not in {'a','an','the'}]
+    targets = list(re.finditer(r'(?:^|(?<=[.!?]))\s*(?P<left>'+opening+r'[^.!?;:\n]{3,160})\?\s+first of all,?\s+and then,?\s+(?P<right>'+opening+r'[^.!?;:\n]{3,100})\?', output, re.I))
+    targets = [hit for hit in targets if normalized(hit[0]) == normalized(match['question'])]
+    if len(targets) != 1: return output
+    hit = targets[0]
+    return (output[:hit.start('left')] + hit['left'].rstrip() + ' first of all? And then, '
+            + hit['right'][0].lower() + hit['right'][1:] + '?' + output[hit.end():])
+
+
 def copyedit(text, generate, examples=(), known_terms=()):
     output, diagnostics = _copyedit(text, generate, examples, known_terms)
     source = clean_stutters(text)
@@ -2782,7 +2807,8 @@ def copyedit(text, generate, examples=(), known_terms=()):
                          (restore_coordinated_update_topic, 'coordinated_update_topic'),
                          (restore_question_before_alternative, 'question_before_alternative'),
                          (restore_terminal_recipient, 'terminal_recipient'),
-                         (restore_past_fact_after_abandoned_obligation, 'past_fact_after_restart')]:
+                         (restore_past_fact_after_abandoned_obligation, 'past_fact_after_restart'),
+                         (repair_first_of_all_attachment, 'first_of_all_attachment')]:
         candidate = repair(text if repair is remove_stranded_filler_comma else source, output)
         reason = rejection_reason(source, candidate, known_terms) if candidate != output else None
         if candidate != output and reason == 'content_or_order' and repair is repair_conditional_restart:

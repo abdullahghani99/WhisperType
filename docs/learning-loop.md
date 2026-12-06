@@ -384,3 +384,17 @@ verb forms and unmatched context abstain. This closes only an evidenced restart
 mechanism; arbitrary fragments, past/future corrections, uncertainty and question
 boundaries remain separate work. Full-output comparisons, legitimate-cleanup
 controls and a fresh reserved source-preservation gate are required for release.
+
+
+## Ordering adjuncts between questions
+
+An introduced break before “first of all and then” can attach the first ordering
+phrase to the second question. A bounded repair moves that break after “first
+of all” only when the complete source and output question spans align, allowing
+grammatical articles. It preserves both questions and the other accepted cleanup.
+
+Existing source boundaries, quotations, corrections, changed words and duplicate
+matches abstain. This does not repair every temporal or additive attachment;
+missing connectors, reported questions and sentence-final additive phrases remain
+separate mechanisms. Require actual complete comparisons and a fresh reserved
+nonregression gate before releasing, without changing capture or adding a call.

@@ -2743,6 +2743,37 @@ def repair_first_of_all_attachment(source, output):
             + hit['right'][0].lower() + hit['right'][1:] + '?' + output[hit.end():])
 
 
+def repair_detached_additive_fragment(source, output):
+    """Reattach only a uniquely aligned sentence-final 'as well' fragment."""
+    if re.search(r'["“”`]|\b(?:sorry|correction|instead|rather|I mean)\b', source + output, re.I):
+        return output
+    # Only punctuation/casing and spoken hesitation cleanup may differ.
+    normalized = lambda text: [word for word in words(text) if word not in {'um', 'uh'}]
+    if normalized(source) != normalized(output): return output
+    token = r"[^\W_]+(?:['’][^\W_]+)*"
+    src = list(re.finditer(token, source)); out = list(re.finditer(token, output))
+    a = [m[0].casefold() for m in src]; b = [m[0].casefold() for m in out]
+    candidates = []
+    for i in range(4, len(a)-5):
+        if a[i:i+2] != ['as','well']: continue
+        if not re.fullmatch(r'\s+',source[src[i-1].end():src[i].start()]): continue
+        if not re.fullmatch(r'\.\s+',source[src[i+1].end():src[i+2].start()]): continue
+        anchor = a[i-4:i+6]
+        if sum(a[k:k+10] == anchor for k in range(len(a))) != 1: continue
+        positions = [k+4 for k in range(len(b)) if b[k:k+10] == anchor]
+        if len(positions) != 1: continue
+        j = positions[0]
+        if not re.fullmatch(r'\.\s+',output[out[j-1].end():out[j].start()]): continue
+        if not re.fullmatch(r'\s+',output[out[j].end():out[j+1].start()]): continue
+        if not re.fullmatch(r'\.\s+',output[out[j+1].end():out[j+2].start()]): continue
+        # The left/right four-word anchors must retain their interior boundaries.
+        if any(source[src[k].end():src[k+1].start()] != output[out[k-i+j].end():out[k-i+j+1].start()] for k in list(range(i-4,i-1))+list(range(i+2,i+5))): continue
+        candidates.append(j)
+    if len(candidates) != 1: return output
+    j = candidates[0]
+    return output[:out[j-1].end()] + ' as well' + output[out[j+1].end():]
+
+
 def copyedit(text, generate, examples=(), known_terms=()):
     output, diagnostics = _copyedit(text, generate, examples, known_terms)
     source = clean_stutters(text)
@@ -2808,7 +2839,8 @@ def copyedit(text, generate, examples=(), known_terms=()):
                          (restore_question_before_alternative, 'question_before_alternative'),
                          (restore_terminal_recipient, 'terminal_recipient'),
                          (restore_past_fact_after_abandoned_obligation, 'past_fact_after_restart'),
-                         (repair_first_of_all_attachment, 'first_of_all_attachment')]:
+                         (repair_first_of_all_attachment, 'first_of_all_attachment'),
+                         (repair_detached_additive_fragment, 'additive_fragment')]:
         candidate = repair(text if repair is remove_stranded_filler_comma else source, output)
         reason = rejection_reason(source, candidate, known_terms) if candidate != output else None
         if candidate != output and reason == 'content_or_order' and repair is repair_conditional_restart:

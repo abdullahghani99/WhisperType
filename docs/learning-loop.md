@@ -398,3 +398,18 @@ matches abstain. This does not repair every temporal or additive attachment;
 missing connectors, reported questions and sentence-final additive phrases remain
 separate mechanisms. Require actual complete comparisons and a fresh reserved
 nonregression gate before releasing, without changing capture or adding a call.
+
+
+## Detached sentence-final additive phrases
+
+A punctuation recovery can separate a sentence-final “as well” into its own
+fragment. Reattach it only when the source has no preceding sentence break,
+neighboring anchors are unique, and the complete word sequence is unchanged
+apart from “um” and “uh” hesitation cleanup. Existing source boundaries, quotes,
+corrections, changed words and ambiguous duplicate spans abstain. Preserve all
+other accepted punctuation and the following question; add no model call.
+
+This closes only the aligned detached-fragment mechanism. Missing connectors,
+rewritten clauses and broader additive scope remain separate work. Previously
+consumed development comparisons must be followed by fresh reserved meaning,
+cleanup and latency review, then normal idle release and no-insertion verification.

@@ -413,3 +413,19 @@ This closes only the aligned detached-fragment mechanism. Missing connectors,
 rewritten clauses and broader additive scope remain separate work. Previously
 consumed development comparisons must be followed by fresh reserved meaning,
 cleanup and latency review, then normal idle release and no-insertion verification.
+
+
+## Receipt-conditioned meeting promises
+
+An explicit first-person promise beginning “Once we receive” or “Once I receive”
+can be omitted from action items. Retain the full source quotation, including
+receipt conditions, original timing and speaker label. Apply the same checks
+to model-selected excerpts so a shortened quote cannot discard a question mark
+or restore a nearby withdrawn promise.
+
+Quoted, reported or hypothetical wording, uncertain owners, duplicate passages,
+incomplete objects and nearby revisions abstain. This adds no model call and
+does not change recording, diarization or dictation. Embedded promises,
+cross-turn acceptance and wider summary recall remain separate work. Complete
+actual outputs and independent source-based review are required before release;
+finite nonregression evidence does not establish universal meeting quality.

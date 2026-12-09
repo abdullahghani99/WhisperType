@@ -427,6 +427,32 @@ def timed_commitment_body(source, index):
     return match['body']
 
 
+def receipt_condition_commitment_body(source, index):
+    """Retain the full promise after an explicit receipt condition.
+
+    Do not infer receipt, a deadline or a real-world speaker identity. Ambiguous
+    ownership, reported or hypothetical context and revisions abstain.
+    """
+    row = source[index]
+    text = row['text']
+    if not row['speaker'] or row['speaker'].startswith('Uncertain') or '?' in text:
+        return ''
+    match = re.fullmatch(r"Once (?:I|we) receive [^,.!?]{1,160},\s*(?P<body>(?:I|we) will .+\.)", text, re.I)
+    if not match or len(text.split()) > 90:
+        return ''
+    if re.search(r'(?:send|share|give|provide|deliver|submit) (?:it )?(?:you|him|her|them|us)?[.!?]?$', text, re.I):
+        return ''
+    if sum(item['text'] == text for item in source) != 1:
+        return ''
+    context = ' '.join(item['text'] for item in source[max(0,index-3):index+1])
+    if re.search(r'["“”]|\b(?:example|hypothetical|imagine|suppose|quoted|said|says|role.play|maybe|probably|might)\b', context, re.I):
+        return ''
+    for following in source[index+1:index+5]:
+        if following['speaker'] == row['speaker'] and re.search(r"\b(?:actually|instead|correction|withdraw|retract|cancel|no longer|not needed|won't|will not)\b", following['text'], re.I):
+            return ''
+    return match['body']
+
+
 def selected_notes(source, response):
     """Render validated excerpts for commitments; keep summaries readable."""
     body = re.sub(r'^```(?:json)?\s*|\s*```$', '', response.strip())
@@ -461,7 +487,7 @@ def selected_notes(source, response):
         if previous and previous['speaker']==row['speaker']:context=previous['text']+' '+context
         contextual_hypothesis=bool(previous and previous['speaker']==row['speaker'] and re.search(r'\b(?:if|unless|said|quoted|suppose|imagine)\b',previous['text'],re.I))
         incomplete = bool(re.search(r"(?:send|share|give|provide|deliver|submit) (?:it )?(?:you|him|her|them|us)?[.!?]?$",text,re.I))
-        if not incomplete and not contextual_hypothesis and row['speaker'] and len(text.split())<=90 and (commitment.search(text) or commitment.search(timed_commitment_body(source,index)) or change) and not re.search(r'\b(?:example|hypothetical|imagine|suppose|quoted|maybe|probably|might)\b',context,re.I):
+        if not incomplete and not contextual_hypothesis and row['speaker'] and len(text.split())<=90 and (commitment.search(text) or commitment.search(timed_commitment_body(source,index)) or commitment.search(receipt_condition_commitment_body(source,index)) or change) and not re.search(r'\b(?:example|hypothetical|imagine|suppose|quoted|maybe|probably|might)\b',context,re.I):
             selected['action_items']=[item for item in selected['action_items'] if item not in text]
             selected['action_items'].append(text)
     def norm(text): return re.sub(r'\s+', ' ', text).strip()
@@ -499,6 +525,12 @@ def selected_notes(source, response):
                 owner=match['speaker']
                 if owner not in shortest or len(match['text'])<len(shortest[owner]['text']):shortest[owner]=match
             matches=list(shortest.values())
+            if key == 'action_items':
+                # Apply receipt validation to model selections as well as recovery.
+                # An excerpt must not discard a question mark or revive a revision.
+                receipt_matches = [row for row in matches if re.match(r'^["“]?Once (?:I|we) receive\b', source[row['index']]['text'], re.I)]
+                if any(not commitment.search(receipt_condition_commitment_body(source, row['index'])) for row in receipt_matches):
+                    continue
             if key=='action_items' and not re.search(r"\b(?:I(?:['’]ll| will)|[Ww]e(?:['’]ll| will)|(?:I|[Ww]e) (?:commit|agree|promise)|I(?:['’]m| am) going to|[A-Z][a-z]+ will)\b",text):continue
             if key == 'action_items':
                 own_promise = re.match(r"^(?:(?:ok(?:ay)?|yes|sure|no)[,.]\s*){0,2}(?:I(?:['’]ll| will)|[Ww]e(?:['’]ll| will))\b",text,re.I)

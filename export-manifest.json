@@ -1,6 +1,6 @@
 {
   "files": {
-    "VERSION": "966cafb2d5fc4b6e2b9e86b9fd4f711146d7b881bfa7722132a4f67bb8315b87",
+    "VERSION": "a49a012ac205fd11bb0a754486c2c73139aed982596f7b69fcad3249206970c7",
     "client/Info.plist": "627e3ed0ced44dc193d299c9b3c6d9e6c2331c697f84fd4e8679b6c63ae2f33b",
     "client/Package.swift": "6dada9cbfe9638672b002021addb5c5980c19e09361de40bf9d89d49d107b00c",
     "client/Sources/VFTests/AudioUploadTests.swift": "1bd8f3580878381507e4d23ede7f5ff16b90d7fc1ff05f1adf068b7c5298328e",
@@ -73,7 +73,7 @@
     "docs/DICTATION-REPAIR.md": "55f1615670520aa09bcbcc9cff953ad8d672e86883adcdf80f2b86ffce44a4a2",
     "docs/OPERATIONS.md": "65128c46d1a09519ef4bc065642a344b17da75e4dba46f2ced0a9c4b052195aa",
     "docs/SETUP.md": "6bbd0153f9ac6fe01e2deb8120d6f6bfdf774719bd058602c9551906ba503e19",
-    "docs/learning-loop.md": "55ede2d55ff2e64b7e2ea26770d0ec3dbf118c25c5affae7ec301b3a28acb11b",
+    "docs/learning-loop.md": "50dceb2ddd7a2271cf7cf6fc0bab09cf98533f73ce1f41a25ea612c2a9855647",
     "remote-agent/Package.swift": "ba75109e10980531850f84dbfc097c2159489eff727561a6ddcd1b68d48d0058",
     "remote-agent/Sources/vfinsert/AgentProtocol.swift": "188d292bea7548735020182a99c9b5354565221cec92a50e9d4f1b91870861ab",
     "remote-agent/Sources/vfinsert/CaptureDestination.swift": "b1e711b6fadd1af392d86336d56127b352fc55f5f1e0b15e6515e88aba3ac07f",
@@ -109,7 +109,7 @@
     "server/diarize.py": "370b671eb1143ff5d817ac387c6c22c834b4cae2aff770179562aba79b25479a",
     "server/inference_worker.py": "5b3f43b88c2abedc25cfd6d3575aea819b0650aa92a28ce8ce24373a43cc4525",
     "server/learning.py": "d9f1b5e1060d1581145ec1895a26fd45a396fff5e7b4896ebe47aa4eed8c8b56",
-    "server/meeting_quality.py": "a59f360683d0e8e9f3381efcd79531472be8e6529da69ceb73acfd3f2a90fe59",
+    "server/meeting_quality.py": "b5be4432bc5ac26c4e7e5204f4e64a0ad7453ef8165a8dc25d960c7da8675b7d",
     "server/polish.py": "86980c64e4952ad66486874140f1e4d43e9efa2883455a7104a44ec46da488c2",
     "server/requirements-diarize-lock.txt": "0634e2a6fd432ff6ae82b3cf7d045dcb963f07b5fea0599f9a85e3f18c805f15",
     "server/requirements-lock.txt": "52f6c853921d29a55dfebcaea9e77b5ab99f92ccea7baf0a92b31b0132af99ff",
@@ -143,6 +143,7 @@
     "server/test_polish.py": "4ff9865e160bf2b1ef09d269d6f371b0b92bde0508c7be922d219094a3d01ed8",
     "server/test_polite_boundary.py": "178283493211185b218f1e6c2158a29b0ff9eeded5be29cb79457792b836c08c",
     "server/test_question_alternative.py": "56d110ae5675cf090247e04ae87b9943e6c81396192776aec7345c161adaf0fb",
+    "server/test_receipt_condition.py": "968ec5e18e729eb52acf89c40729b94e01434883a2689267448de8619c805b6e",
     "server/test_reliability.py": "ed0ebbf599b7b16bf146a603e4e0fc84221d28af7112df4655df0bb6c0f48c73",
     "server/test_remaining_quality.py": "62ddadbd25b9e286b4189e43839b65e1ed4ac3d96c09c07092ce18a4a3eb2b6a",
     "server/test_repeated_actor.py": "b0c04b8c0ddaabe628a7cf1c054906c0ba42bd7c14d3087fbdb6602571775456",

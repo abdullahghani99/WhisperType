@@ -2774,6 +2774,38 @@ def repair_detached_additive_fragment(source, output):
     return output[:out[j-1].end()] + ' as well' + output[out[j+1].end():]
 
 
+def restore_numeric_invoice_source(source, output):
+    """Preserve an opaque numeric issuer in an otherwise aligned invoice clause.
+
+    A number after 'from' is not evidence of an amount. Only restore that
+    explicit relation when the entire sentence aligns except for from/for;
+    leave amounts, ranges, quotations, corrections and changed clauses alone.
+    """
+    if re.search(r'["“”`]|\b(?:sorry|correction|instead|rather|i mean|actually|'
+                 r'forget|ignore|withdraw|retract|rephrase|said|says|say|asked|asks|'
+                 r'told|quote)\b', source + output, re.I): return output
+    if re.search(r"(?<!\w)[‘']|[’'](?!\w)", source + output): return output
+    pattern = r'(?:^|(?<=[.!?]))\s*(?P<clause>[^.!?;:\n]*\binvoice to [^.!?;:\n]+? )(?P<prep>from|for) (?P<identifier>[0-9]+)(?P<end>[.!?])(?=\s|$)'
+    originals = list(re.finditer(pattern, source, re.I))
+    targets = list(re.finditer(pattern, output, re.I))
+    pairs = []
+    for a in originals:
+        if a['prep'].lower() != 'from': continue
+        prefix = words(a['clause'], expand=False)
+        # Do not reinterpret a conditional, alternative, range or negated source.
+        if len(prefix) < 5 or set(prefix) & {'if','unless','whether','or','not','never','between'}: continue
+        for b in targets:
+            if b['prep'].lower() != 'for' or a['identifier'] != b['identifier']: continue
+            if prefix != words(b['clause'], expand=False): continue
+            # Require unique complete clause anchors in both documents.
+            if sum(words(x['clause'], expand=False) == prefix for x in originals) != 1: continue
+            if sum(words(x['clause'], expand=False) == prefix for x in targets) != 1: continue
+            pairs.append((a,b))
+    if len(pairs) != 1: return output
+    a,b = pairs[0]
+    return output[:b.start('prep')] + a['prep'] + output[b.end('prep'):]
+
+
 def copyedit(text, generate, examples=(), known_terms=()):
     output, diagnostics = _copyedit(text, generate, examples, known_terms)
     source = clean_stutters(text)
@@ -2840,7 +2872,8 @@ def copyedit(text, generate, examples=(), known_terms=()):
                          (restore_terminal_recipient, 'terminal_recipient'),
                          (restore_past_fact_after_abandoned_obligation, 'past_fact_after_restart'),
                          (repair_first_of_all_attachment, 'first_of_all_attachment'),
-                         (repair_detached_additive_fragment, 'additive_fragment')]:
+                         (repair_detached_additive_fragment, 'additive_fragment'),
+                         (restore_numeric_invoice_source, 'numeric_invoice_source')]:
         candidate = repair(text if repair is remove_stranded_filler_comma else source, output)
         reason = rejection_reason(source, candidate, known_terms) if candidate != output else None
         if candidate != output and reason == 'content_or_order' and repair is repair_conditional_restart:

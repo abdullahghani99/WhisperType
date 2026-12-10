@@ -429,3 +429,9 @@ does not change recording, diarization or dictation. Embedded promises,
 cross-turn acceptance and wider summary recall remain separate work. Complete
 actual outputs and independent source-based review are required before release;
 finite nonregression evidence does not establish universal meeting quality.
+
+## Numeric source relations
+
+An unqualified number after an invoice source preposition is not evidence of a monetary amount. The bounded repair restores the explicit source relation only when the entire unique clause aligns, leaving useful cleanup elsewhere intact. Amounts already stated with “for”, currencies, ranges, quotations, corrections and changed clauses remain separate controls. Source preservation does not establish that recognition identified the entity correctly.
+
+Keep omitted interior recipients and unspoken currency symbols as separate mechanisms in the private backlog. An unchanged fresh comparison shows nonregression, not a new quality gain or completion of broader number handling.

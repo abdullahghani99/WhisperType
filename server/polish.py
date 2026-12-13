@@ -2806,6 +2806,43 @@ def restore_numeric_invoice_source(source, output):
     return output[:b.start('prep')] + a['prep'] + output[b.end('prep'):]
 
 
+def restore_aligned_transfer_recipient(source, output):
+    """Keep an explicit transfer recipient in an otherwise aligned full clause.
+
+    Clause boundaries allow independent surrounding grammar cleanup. The noun
+    object and every other clause word must survive; never guess a recipient
+    from surrounding first-person context or a quoted/corrected statement.
+    """
+    if re.search(r'["“”`]|\b(?:sorry|correction|instead|rather|i mean|actually|'
+                 r'forget|ignore|withdraw|retract|rephrase|said|says|say|asked|asks|'
+                 r'ask|told|tell|wrote|write|quote)\b', source+output, re.I): return output
+    if re.search(r"(?<!\w)[‘']|[’'](?!\w)", source+output): return output
+    pattern = re.compile(r'\b(?:send|sends|sending|sent) (?P<person>me|you|him|her|us|them) '
+                         r'(?:the|a|an|this|that|these|those) [a-z]+\b', re.I)
+    def clauses(text):
+        found = []
+        for span in re.finditer(r'[^,.!?;\n]+', text):
+            matches = list(pattern.finditer(span[0]))
+            if len(matches) != 1: continue
+            hit = matches[0]
+            left = words(span[0][:hit.start('person')], expand=False)
+            right = words(span[0][hit.end('person'):], expand=False)
+            if len(left) < 3 or len(right) < 3: continue
+            found.append((left, right, hit['person'], span.start()+hit.start('person'), span.start()+hit.end('person')))
+        return found
+    originals, targets = clauses(source), clauses(output)
+    repairs = []
+    for a in originals:
+        if sum(x[:2] == a[:2] for x in originals) != 1: continue
+        matches = [b for b in targets if b[:2] == a[:2]]
+        if len(matches) != 1: continue
+        b = matches[0]
+        if a[2].casefold() != b[2].casefold(): repairs.append((a,b))
+    if len(repairs) != 1: return output
+    a,b = repairs[0]
+    return output[:b[3]] + a[2] + output[b[4]:]
+
+
 def copyedit(text, generate, examples=(), known_terms=()):
     output, diagnostics = _copyedit(text, generate, examples, known_terms)
     source = clean_stutters(text)
@@ -2873,7 +2910,8 @@ def copyedit(text, generate, examples=(), known_terms=()):
                          (restore_past_fact_after_abandoned_obligation, 'past_fact_after_restart'),
                          (repair_first_of_all_attachment, 'first_of_all_attachment'),
                          (repair_detached_additive_fragment, 'additive_fragment'),
-                         (restore_numeric_invoice_source, 'numeric_invoice_source')]:
+                         (restore_numeric_invoice_source, 'numeric_invoice_source'),
+                         (restore_aligned_transfer_recipient, 'transfer_recipient')]:
         candidate = repair(text if repair is remove_stranded_filler_comma else source, output)
         reason = rejection_reason(source, candidate, known_terms) if candidate != output else None
         if candidate != output and reason == 'content_or_order' and repair is repair_conditional_restart:

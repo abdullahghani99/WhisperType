@@ -2843,6 +2843,42 @@ def restore_aligned_transfer_recipient(source, output):
     return output[:b[3]] + a[2] + output[b[4]:]
 
 
+def restore_terminal_nominal_emphasis(source, output):
+    """Restore a source intensifier before a final noun in an aligned sentence.
+
+    The entire final sentence must survive except for one explicit modifier;
+    useful cleanup elsewhere remains. Keep the same terminal punctuation and
+    abstain on quotation, correction, incomplete tails and duplicate anchors.
+    """
+    if re.search(r'["“”`]|\b(?:sorry|correction|instead|rather|i mean|actually|'
+                 r'forget|ignore|withdraw|retract|rephrase|said|says|say|asked|asks|'
+                 r'ask|told|tell|wrote|write|quote)\b', source+output, re.I): return output
+    if re.search(r"(?<!\w)[‘']|[’'](?!\w)", source+output): return output
+    pattern = re.compile(r'(?P<body>[^.!?;\n]+)(?P<end>[.!?])\s*$')
+    a, b = pattern.search(source), pattern.search(output)
+    if not a or not b or a['end'] != b['end']: return output
+    modifier = re.search(r'\b(?:the|a|an|this|that|these|those|my|your|our) '
+                         r'(?P<word>fucking|damn|goddamn|bloody) (?P<noun>[a-z]+)\s*$', a['body'])
+    if not modifier: return output
+    start, end = modifier.span('word')
+    before, after = a['body'][:start], a['body'][end:]
+    if len(words(before, expand=False)) < 3: return output
+    expected = words(before+after, expand=False)
+    if words(b['body'], expand=False) != expected: return output
+    token = r"[^\W_]+(?:['’][^\W_]+)*"
+    out = list(re.finditer(token, b['body']))
+    if len(out) != len(expected): return output
+    # The reduced sentence must occur only once in the entire output.
+    reduced = words(source[:a.start('body')]+before+after+source[a.end('body'):], expand=False)
+    if sum(reduced[i:i+len(expected)] == expected for i in range(len(reduced))) != 1: return output
+    whole = words(output, expand=False)
+    if sum(whole[i:i+len(expected)] == expected for i in range(len(whole))) != 1: return output
+    if len(re.findall(r'\b'+re.escape(modifier['word'])+r'\b', source, re.I)) != 1: return output
+    if re.search(r'\b'+re.escape(modifier['word'])+r'\b', output, re.I): return output
+    position = b.start('body') + out[-1].start()
+    return output[:position] + modifier['word'] + ' ' + output[position:]
+
+
 def copyedit(text, generate, examples=(), known_terms=()):
     output, diagnostics = _copyedit(text, generate, examples, known_terms)
     source = clean_stutters(text)
@@ -2911,7 +2947,8 @@ def copyedit(text, generate, examples=(), known_terms=()):
                          (repair_first_of_all_attachment, 'first_of_all_attachment'),
                          (repair_detached_additive_fragment, 'additive_fragment'),
                          (restore_numeric_invoice_source, 'numeric_invoice_source'),
-                         (restore_aligned_transfer_recipient, 'transfer_recipient')]:
+                         (restore_aligned_transfer_recipient, 'transfer_recipient'),
+                         (restore_terminal_nominal_emphasis, 'terminal_nominal_emphasis')]:
         candidate = repair(text if repair is remove_stranded_filler_comma else source, output)
         reason = rejection_reason(source, candidate, known_terms) if candidate != output else None
         if candidate != output and reason == 'content_or_order' and repair is repair_conditional_restart:

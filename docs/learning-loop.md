@@ -439,3 +439,7 @@ Keep omitted interior recipients and unspoken currency symbols as separate mecha
 ## Transfer recipients inside clauses
 
 A surrounding first-person statement does not authorize changing the recipient of a transfer. Restore a substituted recipient only when a unique complete clause, including its noun object, otherwise aligns. Independent surrounding grammar can still improve. Keep missing recipients, quotation ownership and multiple-recipient changes as separate mechanisms; a bounded substitution repair does not close broader perspective preservation.
+
+## Final noun emphasis
+
+A single noun after an explicit intensifier can carry deliberate emphasis. The bounded terminal repair requires the complete final sentence to align except for the omitted modifier, with matching punctuation and unique anchors. Keep correction handling, quoted ownership, unfinished tails and broader repetition as separate mechanisms. Preserve legitimate cleanup outside the sentence, and report actual complete comparisons separately from guard tests.

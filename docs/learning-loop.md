@@ -443,3 +443,9 @@ A surrounding first-person statement does not authorize changing the recipient o
 ## Final noun emphasis
 
 A single noun after an explicit intensifier can carry deliberate emphasis. The bounded terminal repair requires the complete final sentence to align except for the omitted modifier, with matching punctuation and unique anchors. Keep correction handling, quoted ownership, unfinished tails and broader repetition as separate mechanisms. Preserve legitimate cleanup outside the sentence, and report actual complete comparisons separately from guard tests.
+
+## Embedded sharing plans
+
+An embedded first-person sharing plan can be lost from meeting notes. Retain a uniquely attributed source excerpt, including its full trailing condition or uncertain follow-through, in a separate Plan excerpts section. An unfinished spoken tail remains unfinished; the excerpt does not imply an accepted testing task. Keep summaries and existing complete action excerpts intact.
+
+Quoted, hypothetical, withdrawn, uncertain-owner and duplicate contexts remain controls. Compare complete actual outputs on development sources and a separately reserved long meeting before release. Unchanged fresh summaries establish limited nonregression only; causal inventions, other omitted promises, commercial scope and speaker attribution remain separately actionable work. Preserve old notes before adding a live-verified excerpt to an existing meeting.

@@ -453,6 +453,57 @@ def receipt_condition_commitment_body(source, index):
     return match['body']
 
 
+def embedded_sharing_plan_excerpts(source, notes):
+    """Retain an embedded sharing plan as an attributed, verbatim excerpt.
+
+    Keep its entire trailing qualification, even at a speaker boundary. This is
+    a stated plan, not an inferred accepted task or a completion of its object.
+    """
+    found = []
+    pattern = re.compile(r"\b(?P<quote>so I(?:['’]m| am) going to (?:share|send) "
+                         r"(?:(?:this|that)(?: one)?|these|those|the [a-z]+(?: [a-z]+){0,3}) "
+                         r"(?:to|with) (?:you|him|her|them|us)\b[^.!?]*)[.]?$", re.I)
+    for index, row in enumerate(source):
+        text = row['text']
+        if not row['speaker'] or row['speaker'].startswith('Uncertain'): continue
+        match = pattern.search(text)
+        if not match or match.start() == 0 or len(text.split()) > 110: continue
+        quote = text[match.start():]
+        if len(quote.split()) > 60: continue
+        prefix = text[:match.start()]
+        # A descriptive lead-in is not permission to drop a condition, report,
+        # example dialogue or uncertainty governing the plan.
+        if re.search(r'["“”`]|\b(?:if|unless|provided|whether|maybe|probably|might|would|could|'
+                     r'imagine|suppose|hypothetical|example|said|says|quote|quoted|role.play|'
+                     r'not sure|not a (?:real )?(?:plan|promise|commitment)|practicing|rehearsing|do not think|don.t think)\b', prefix, re.I): continue
+        if re.search(r"(?<!\w)[‘']|[’'](?!\w)", text): continue
+        if re.search(r'["“”`]|\b(?:actually|instead|correction|withdraw|retract|cancel|'
+                     r'won.t|will not|no longer|not needed)\b', quote, re.I): continue
+        before = source[max(0,index-2):index]
+        framed = any(re.search(r'\b(?:imagine|suppose|hypothetical|role.play|said|says|quoted|rehearsing)\b|'
+                               r'\bexample\b.*\b(?:say|says|saying|dialogue|conversation)\b',
+                               item['text'], re.I) for item in before)
+        if framed or (before and re.match(r'^(?:if|unless|only if|provided that)\b', before[-1]['text'], re.I)): continue
+        after = source[index+1:index+5]
+        if any(re.search(r'\b(?:withdraw|retract|cancel|correction|instead|changed my mind|won.t|will not|no longer|not needed|'
+                         r'not a real (?:task|plan|commitment))\b', item['text'], re.I)
+               for item in after if item['speaker'] == row['speaker']): continue
+        if after and re.match(r'^(?:only if|unless|provided that)\b', after[0]['text'], re.I): continue
+        if commitment_context(source, index)[0]: continue
+        if sum(quote in item['text'] for item in source) != 1: continue
+        if re.sub(r'\s+', ' ', quote).strip() in re.sub(r'\s+', ' ', notes): continue
+        # A complete same-speaker action excerpt may omit only the connector
+        # 'so'. Do not duplicate it, and never deduplicate a shorter excerpt
+        # which dropped the plan's conditions or uncertain follow-through.
+        body = re.sub(r'^so\s+', '', quote, flags=re.I).casefold()
+        owner = '- ' + row['speaker'].casefold() + ': '
+        if any(line.casefold().startswith(owner) and
+               line[len(owner):].casefold() == body for line in notes.splitlines()): continue
+        found.append(row['speaker'] + ': ' + quote)
+    # Multiple embedded plans need separate attribution/disposition handling.
+    return found if len(found) == 1 else []
+
+
 def selected_notes(source, response):
     """Render validated excerpts for commitments; keep summaries readable."""
     body = re.sub(r'^```(?:json)?\s*|\s*```$', '', response.strip())
@@ -575,6 +626,9 @@ def selected_notes(source, response):
     request = interrupted_request_excerpts(source, '\n\n'.join(output))
     if request:
         output.append('**Request excerpts:**\n- '+'\n  '.join(request))
+    plans = embedded_sharing_plan_excerpts(source, '\n\n'.join(output))
+    if plans:
+        output.append('**Plan excerpts:**\n'+'\n'.join('- '+line for line in plans))
     if not output:raise ValueError('No supported notes selected; transcript retained')
     return '\n\n'.join(output)
 

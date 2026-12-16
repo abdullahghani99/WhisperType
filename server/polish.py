@@ -2879,6 +2879,46 @@ def restore_terminal_nominal_emphasis(source, output):
     return output[:position] + modifier['word'] + ' ' + output[position:]
 
 
+def restore_conditional_appositive_referent(source, output):
+    """Keep an explicit dislocated referent in an otherwise identical question.
+
+    A noun after a pronoun's conditional predicate can identify its subject.
+    Restore only a uniquely omitted noun phrase; moved or repeated referents,
+    corrections, reports and changed question structure remain outside scope.
+    """
+    if re.search(r'["“”`]|\b(?:sorry|correction|instead|rather|i mean|actually|'
+                 r'forget|ignore|withdraw|retract|rephrase|said|says|say|asked|asks|'
+                 r'ask|told|tell|wrote|write|quote)\b', source+output, re.I): return output
+    if re.search(r"(?<!\w)[‘']|[’'](?!\w)", source+output): return output
+    pattern = re.compile(r'\b(?P<condition>if it (?:is|was) '
+                         r'[a-z]+(?:-[a-z]+)*(?: [a-z]+(?:-[a-z]+)*){0,3})'
+                         r'(?P<appositive>,\s*(?P<referent>the [a-z]+(?: [a-z]+){0,2}))'
+                         r',\s*(?:why|how|when|where|what)\b', re.I)
+    def normalized(text): return re.sub(r'\s+', ' ', text).strip().casefold()
+    questions = list(re.finditer(r'[^.!?;\n]+\?', source))
+    targets = list(re.finditer(r'[^.!?;\n]+\?', output))
+    repairs = []
+    for span in questions:
+        matches = list(pattern.finditer(span[0]))
+        if len(matches) != 1: continue
+        a = matches[0]
+        reduced = span[0][:a.start('appositive')]+span[0][a.end('appositive'):]
+        # If the referent survives elsewhere, its omission may be real cleanup.
+        noun = words(a['referent'], expand=False)[-1]
+        remainder = source[:span.start()]+reduced+source[span.end():]
+        if noun in words(remainder, expand=False) or noun in words(output, expand=False): continue
+        expected = normalized(reduced)
+        if sum(normalized(x[0])==expected for x in targets) != 1: continue
+        b = next(x for x in targets if normalized(x[0])==expected)
+        cond = re.escape(a['condition']).replace(r'\ ', r'\s+')
+        anchors = list(re.finditer(cond+r'(?=,)', b[0], re.I))
+        if len(anchors) != 1: continue
+        repairs.append((b.start()+anchors[0].end(), a['appositive']))
+    if len(repairs) != 1: return output
+    position, phrase = repairs[0]
+    return output[:position]+phrase+output[position:]
+
+
 def copyedit(text, generate, examples=(), known_terms=()):
     output, diagnostics = _copyedit(text, generate, examples, known_terms)
     source = clean_stutters(text)
@@ -2948,7 +2988,8 @@ def copyedit(text, generate, examples=(), known_terms=()):
                          (repair_detached_additive_fragment, 'additive_fragment'),
                          (restore_numeric_invoice_source, 'numeric_invoice_source'),
                          (restore_aligned_transfer_recipient, 'transfer_recipient'),
-                         (restore_terminal_nominal_emphasis, 'terminal_nominal_emphasis')]:
+                         (restore_terminal_nominal_emphasis, 'terminal_nominal_emphasis'),
+                         (restore_conditional_appositive_referent, 'conditional_appositive')]:
         candidate = repair(text if repair is remove_stranded_filler_comma else source, output)
         reason = rejection_reason(source, candidate, known_terms) if candidate != output else None
         if candidate != output and reason == 'content_or_order' and repair is repair_conditional_restart:

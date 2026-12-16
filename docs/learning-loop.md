@@ -449,3 +449,9 @@ A single noun after an explicit intensifier can carry deliberate emphasis. The b
 An embedded first-person sharing plan can be lost from meeting notes. Retain a uniquely attributed source excerpt, including its full trailing condition or uncertain follow-through, in a separate Plan excerpts section. An unfinished spoken tail remains unfinished; the excerpt does not imply an accepted testing task. Keep summaries and existing complete action excerpts intact.
 
 Quoted, hypothetical, withdrawn, uncertain-owner and duplicate contexts remain controls. Compare complete actual outputs on development sources and a separately reserved long meeting before release. Unchanged fresh summaries establish limited nonregression only; causal inventions, other omitted promises, commercial scope and speaker attribution remain separately actionable work. Preserve old notes before adding a live-verified excerpt to an existing meeting.
+
+## Conditional pronoun referents
+
+A noun spoken after a conditional pronoun predicate can identify what the speaker means. Restore a uniquely omitted noun phrase only when the complete question otherwise aligns, including punctuation. A moved or repeated referent may be legitimate cleanup; corrections, reports, changed predicates and unfinished questions must not acquire a guessed noun. Preserve useful cleanup outside the question.
+
+This closes only an aligned conditional appositive omission. Broader descriptive attachments, rewritten questions and invented completion of unfinished tails remain independent work. Compare complete actual outputs and fresh reserved sources, and retain the original audio for idle no-insertion verification.

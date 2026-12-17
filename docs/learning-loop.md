@@ -455,3 +455,21 @@ Quoted, hypothetical, withdrawn, uncertain-owner and duplicate contexts remain c
 A noun spoken after a conditional pronoun predicate can identify what the speaker means. Restore a uniquely omitted noun phrase only when the complete question otherwise aligns, including punctuation. A moved or repeated referent may be legitimate cleanup; corrections, reports, changed predicates and unfinished questions must not acquire a guessed noun. Preserve useful cleanup outside the question.
 
 This closes only an aligned conditional appositive omission. Broader descriptive attachments, rewritten questions and invented completion of unfinished tails remain independent work. Compare complete actual outputs and fresh reserved sources, and retain the original audio for idle no-insertion verification.
+
+## Discourse-prefixed sharing promises
+
+Meeting notes retain complete, uniquely attributed sharing promises beginning
+with “So I will…” or “Then, I will…” when the object is explicit. Recovery keeps
+the original sentence, conditions and speaker label. Questions, predictions,
+reported or hypothetical speech, incomplete objects, uncertain owners and nearby
+retractions do not qualify for this added recovery path. Existing model-selected
+excerpts still have separate limitations; this change does not resolve all action
+extraction or summary attribution issues.
+
+Validation compared complete generated baseline/candidate notes on six retained
+meetings and twelve synthetic controls, then one newly reserved long meeting
+selected before source review. One omitted real sharing promise was recovered;
+the five other retained meetings and the fresh meeting were unchanged. Summary
+condensation and conditional excerpts remained intact. A separate causal-summary
+prompt candidate failed its observed target and was rejected. No weights or
+dictation policy changed; finite comparisons do not establish general accuracy.

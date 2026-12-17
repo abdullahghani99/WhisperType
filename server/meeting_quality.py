@@ -504,6 +504,35 @@ def embedded_sharing_plan_excerpts(source, notes):
     return found if len(found) == 1 else []
 
 
+def discourse_sharing_commitment_body(source, index):
+    """Recognize a complete sharing promise after a discourse connector.
+
+    Validation uses the body, but rendering keeps the full original sentence.
+    Do not infer an object, owner or acceptance from hypothetical framing.
+    """
+    row = source[index]
+    text = row['text']
+    if not row['speaker'] or row['speaker'].startswith('Uncertain'): return ''
+    match = re.fullmatch(r"(?:So|Then),? (?P<body>I(?:['’]ll| will) (?:send|share) [^.!?]+)[.]", text, re.I)
+    if not match or len(text.split()) > 90: return ''
+    if re.search(r'["“”`]|\b(?:example|hypothetical|imagine|suppose|quoted|maybe|probably|might|'
+                 r'instead|correction|withdraw|retract|cancel|no longer|not needed|will not|won.t)\b', text, re.I): return ''
+    if re.search(r"(?<!\w)[‘']|[’'](?!\w)", text): return ''
+    # Require an explicit noun object after the verb or a stated recipient.
+    body = match['body']
+    obj = re.search(r"\b(?:send|share) (?:(?:to|with) (?:(?:both|all) of )?(?:you|them|us|him|her) |(?:you|them|us|him|her) )?(?:the|a|an|this|that|these|those|my|our) (?P<noun>[a-z]+)\b", body, re.I)
+    if not obj or obj['noun'].casefold() in {'to','with','and','or','if','unless','the','a','an'}: return ''
+    if re.search(r'\b(?:the|a|an|to|with|and|or|if|unless|of|for)\s*$',body,re.I): return ''
+    before = source[max(0,index-3):index]
+    if any(re.search(r'\b(?:example|hypothetical|imagine|suppose|quoted|quote|role.play|said|says|rehearsing|pretend)\b',p['text'],re.I) for p in before): return ''
+    if before and re.match(r'^(?:if|unless|only if|provided that)\b',before[-1]['text'],re.I) and not before[-1]['text'].endswith('?'): return ''
+    if commitment_context(source,index)[0]: return ''
+    after = source[index+1:index+5]
+    if any(p['speaker']==row['speaker'] and re.search(r'\b(?:withdraw|retract|cancel|correction|instead|changed my mind|will not|won.t|no longer|not needed)\b',p['text'],re.I) for p in after): return ''
+    if sum(p['text']==text for p in source) != 1: return ''
+    return body
+
+
 def selected_notes(source, response):
     """Render validated excerpts for commitments; keep summaries readable."""
     body = re.sub(r'^```(?:json)?\s*|\s*```$', '', response.strip())
@@ -538,7 +567,7 @@ def selected_notes(source, response):
         if previous and previous['speaker']==row['speaker']:context=previous['text']+' '+context
         contextual_hypothesis=bool(previous and previous['speaker']==row['speaker'] and re.search(r'\b(?:if|unless|said|quoted|suppose|imagine)\b',previous['text'],re.I))
         incomplete = bool(re.search(r"(?:send|share|give|provide|deliver|submit) (?:it )?(?:you|him|her|them|us)?[.!?]?$",text,re.I))
-        if not incomplete and not contextual_hypothesis and row['speaker'] and len(text.split())<=90 and (commitment.search(text) or commitment.search(timed_commitment_body(source,index)) or commitment.search(receipt_condition_commitment_body(source,index)) or change) and not re.search(r'\b(?:example|hypothetical|imagine|suppose|quoted|maybe|probably|might)\b',context,re.I):
+        if not incomplete and not contextual_hypothesis and row['speaker'] and len(text.split())<=90 and (commitment.search(text) or commitment.search(timed_commitment_body(source,index)) or commitment.search(receipt_condition_commitment_body(source,index)) or commitment.search(discourse_sharing_commitment_body(source,index)) or change) and not re.search(r'\b(?:example|hypothetical|imagine|suppose|quoted|maybe|probably|might)\b',context,re.I):
             selected['action_items']=[item for item in selected['action_items'] if item not in text]
             selected['action_items'].append(text)
     def norm(text): return re.sub(r'\s+', ' ', text).strip()

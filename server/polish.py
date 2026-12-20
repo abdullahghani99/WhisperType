@@ -962,7 +962,18 @@ def project_punctuation(source, proposal, *, infer_restart_question=False):
             # Never transfer quotation/bracket syntax or alter numeric
             # separators. Only plain sentence boundaries and commas qualify.
             mark=re.fullmatch(r"\s*([,.;:!?؟？])\s*",proposed_gap)
-            if mark and not (token.group().isdigit() and i+1<len(a) and a[i+1].group().isdigit()):
+            # A removed duplicate pronoun can align an object to the following
+            # clause's subject. Keep the source comma between the pronouns, but
+            # do not project that same comma before the retained object as well.
+            collapsed_pronoun_boundary = (
+                mark is not None and mark.group(1) == ',' and gap.isspace()
+                and i + 2 < len(a) and j is not None
+                and a[i+1].group().casefold() in {'you', 'it'}
+                and a[i+1].group().casefold() == a[i+2].group().casefold()
+                and re.fullmatch(r',\s*', source[a[i+1].end():a[i+2].start()]) is not None
+                and mapping.get(i+1) == j+1 and i+2 not in mapping
+            )
+            if mark and not collapsed_pronoun_boundary and not (token.group().isdigit() and i+1<len(a) and a[i+1].group().isdigit()):
                 gap=('?' if replace_question_period else mark.group(1))+(' ' if i+1<len(a) else '')
         result.append(gap);sentence_start=bool(re.search(r'(?:[.!?؟？]\s+|\n\n|\n- )$',gap));cursor=end
     return ''.join(result)

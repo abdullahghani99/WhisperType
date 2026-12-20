@@ -473,3 +473,20 @@ the five other retained meetings and the fresh meeting were unchanged. Summary
 condensation and conditional excerpts remained intact. A separate causal-summary
 prompt candidate failed its observed target and was rejected. No weights or
 dictation policy changed; finite comparisons do not establish general accuracy.
+
+## Punctuation across repeated pronouns
+
+When punctuation recovery drops one of two adjacent identical pronouns, word
+alignment can mistake the object of one clause for the subject of the next.
+For example, projecting “When I ask, you answer” onto “When I ask you, you
+answer” used to add a second comma before the object. Recovery now preserves
+the original clause comma and both pronouns without adding that misplaced
+comma. Other aligned punctuation remains available.
+
+The change is limited to this ambiguous alignment for “you” and “it”. It does
+not remove repeated emphasis or reinterpret quotations and existing commas.
+Complete actual development comparisons recovered one observed failure while
+eleven controls remained unchanged, including useful filler cleanup and
+question punctuation. Model weights, prompts and meeting processing are unchanged.
+Broader punctuation, emphasis, uncertainty and meeting-summary issues remain
+separate open work; finite tests do not establish general accuracy.

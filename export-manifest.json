@@ -1,6 +1,6 @@
 {
   "files": {
-    "VERSION": "2f20001495d0e8546684e4a668cf04640777643747341fd3816d3c84567fb118",
+    "VERSION": "a78d5533a53f3f2732c52ff1664930a81eb3b50a93c9a35305cdebba5139dc4b",
     "client/Info.plist": "627e3ed0ced44dc193d299c9b3c6d9e6c2331c697f84fd4e8679b6c63ae2f33b",
     "client/Package.swift": "6dada9cbfe9638672b002021addb5c5980c19e09361de40bf9d89d49d107b00c",
     "client/Sources/VFTests/AudioUploadTests.swift": "1bd8f3580878381507e4d23ede7f5ff16b90d7fc1ff05f1adf068b7c5298328e",
@@ -73,7 +73,7 @@
     "docs/DICTATION-REPAIR.md": "55f1615670520aa09bcbcc9cff953ad8d672e86883adcdf80f2b86ffce44a4a2",
     "docs/OPERATIONS.md": "65128c46d1a09519ef4bc065642a344b17da75e4dba46f2ced0a9c4b052195aa",
     "docs/SETUP.md": "6bbd0153f9ac6fe01e2deb8120d6f6bfdf774719bd058602c9551906ba503e19",
-    "docs/learning-loop.md": "f9ea1d901b9fbbef8abc8bc860d0d3c6d690ab8d4b44eca17cf4b8591eb49e63",
+    "docs/learning-loop.md": "f3de318aea4c43697b2d5edba780eccb9544bcdc1fa90e08d6ebf671292082ba",
     "remote-agent/Package.swift": "ba75109e10980531850f84dbfc097c2159489eff727561a6ddcd1b68d48d0058",
     "remote-agent/Sources/vfinsert/AgentProtocol.swift": "188d292bea7548735020182a99c9b5354565221cec92a50e9d4f1b91870861ab",
     "remote-agent/Sources/vfinsert/CaptureDestination.swift": "b1e711b6fadd1af392d86336d56127b352fc55f5f1e0b15e6515e88aba3ac07f",
@@ -110,7 +110,7 @@
     "server/inference_worker.py": "5b3f43b88c2abedc25cfd6d3575aea819b0650aa92a28ce8ce24373a43cc4525",
     "server/learning.py": "d9f1b5e1060d1581145ec1895a26fd45a396fff5e7b4896ebe47aa4eed8c8b56",
     "server/meeting_quality.py": "e0c0e925d44271231e01cb2c546b89e2074c3ad319cca1106885f5d6e48ca4fd",
-    "server/polish.py": "fe8e671cf47a54a17094b253fdcbfac6a43fd8ced9b525126fb00e5d4bcbd8e8",
+    "server/polish.py": "46f30471f4d90452f6ff1bc1850aa48672b990dbd9fd13a4e0483749b95f91dd",
     "server/requirements-diarize-lock.txt": "0634e2a6fd432ff6ae82b3cf7d045dcb963f07b5fea0599f9a85e3f18c805f15",
     "server/requirements-lock.txt": "52f6c853921d29a55dfebcaea9e77b5ab99f92ccea7baf0a92b31b0132af99ff",
     "server/requirements.txt": "bb12900b14f541ac611c731cd4fa89f5f1cbfc91514b1f17009929746378c394",
@@ -128,6 +128,7 @@
     "server/test_device_state.py": "6ca21e0782f1646f9270bf3ded5df4bf675507a6e392644a4371fa58da2f2e3f",
     "server/test_diarize_recovery.py": "2bc0694a35ce0c58bed9c0ba0787a5fdb6f5e08c078a516a0204f54d0fe16dbf",
     "server/test_discourse_promise.py": "2fa90e3ce3880e5c0f9d2c9b7a6e866e2861d6e8c696314b73f9d506b0fd3d88",
+    "server/test_duplicate_pronoun_comma.py": "5b55406f02dd88ed22a3506a83620a97fbed837d61e3aa88abd22bd5170c554b",
     "server/test_duration_emphasis.py": "91f6b94b539957376f4716f2d35ff3ee121e4b832921a82be9d79392a0bca2b5",
     "server/test_embedded_sharing_plan.py": "f976bcb86e0ffffa071a38d6351f6e80733e47fe0082a51e02283644665dc164",
     "server/test_emphasis_chain.py": "37fc8c072dfeac7a0279d90d4a1bd8ea78137dddfaf8a5c3b44472c9ae70a3f9",

@@ -2854,6 +2854,95 @@ def restore_aligned_transfer_recipient(source, output):
     return output[:b[3]] + a[2] + output[b[4]:]
 
 
+def restore_omitted_transfer_recipient(source, output):
+    """Restore one omitted recipient only with complete lexical alignment.
+
+    Quote marks and their owners must align too. Only unquoted um/uh cleanup
+    may accompany the omission. Alternate recipient phrases, corrections,
+    multiple objects and changed ownership do not qualify.
+    """
+    if re.search(r'\b(?:sorry|correction|instead|rather|i mean|actually|forget|'
+                 r'ignore|withdraw|retract|rephrase)\b', source + output, re.I):
+        return output
+    person = r'(?:me|you|him|her|us|them)'
+    determiner = r'(?:the|a|an|this|that|these|those)'
+    pattern = re.compile(r'\b(?:send|sends|sending|sent) (?P<person>' + person +
+                         r') ' + determiner + r' [a-z]+\b', re.I)
+    hits = list(pattern.finditer(source))
+    if len(hits) != 1: return output
+    hit = hits[0]
+    # A surviving prepositional form can make the interior recipient redundant,
+    # including after a comma. Keep that legitimate cleanup.
+    if re.search(r'\bto\s+' + re.escape(hit['person']) + r'\b', output, re.I):
+        return output
+    # A second explicit recipient, including a redundant "to NAME" phrasing,
+    # may make pronoun deletion legitimate. Do not infer its relationship.
+    if len(re.findall(r'\b' + person + r' ' + determiner + r' [a-z]+', source, re.I)) != 1:
+        return output
+    clause_end = re.search(r'[,!.?;\n]', source[hit.end():])
+    tail = source[hit.end():hit.end() + clause_end.start()] if clause_end else source[hit.end():]
+    if re.search(r'\bto\b', tail, re.I): return output
+    token = r"[^\W_]+(?:['’][^\W_]+)*|[\"“”‘’'`]"
+    def tokens(text):
+        return [(m[0].casefold(), m.start(), m.end()) for m in re.finditer(token, text)]
+    original, target = tokens(source), tokens(output)
+    has_quotes = any(x[0] in '\"“”‘’\'`' for x in original + target)
+    if not has_quotes:
+        original = [x for x in original if x[0] not in ('um', 'uh')]
+        target = [x for x in target if x[0] not in ('um', 'uh')]
+    indexes = [i for i,x in enumerate(original) if x[1] == hit.start('person')]
+    if len(indexes) != 1: return output
+    i = indexes[0]
+    if i < 3 or len(original) - i < 4: return output
+    reduced = original[:i] + original[i+1:]
+    if [x[0] for x in reduced] != [x[0] for x in target]: return output
+    position = target[i][1]
+    return output[:position] + hit['person'] + ' ' + output[position:]
+
+
+def repair_causal_method_question(source, output):
+    """Punctuate one aligned method question with a following causal reason.
+
+    Retain the complete source wording and the existing causal attachment.
+    Nominal subjects, quotations, additional questions/statements and unfinished
+    tails abstain. No model call and no acceptance of a rejected word rewrite.
+    """
+    if re.search(r'[!?؟？:;\n\"“”`()\[\]]', source + output): return output
+    if re.search(r"(?<!\w)[‘']|[’'](?!\w)", source + output): return output
+    if re.search(r'\b(?:sorry|correction|instead|rather|i mean|rephrase|'
+                 r'please|make sure|go ahead)\b', source + output, re.I): return output
+    # Both utterances must remain a single sentence. Decimal/abbreviation
+    # punctuation does not qualify for this bounded source-aligned repair.
+    if not re.fullmatch(r'[^.]+\.?\s*', source) or not re.fullmatch(r'[^.]+\.?\s*', output):
+        return output
+    opening = (r'(?:(?:so|and|but|also)[, ]+)?what (?:is|would be) (?:the|a) '
+               r'(?:(?:best|right|proper|safest|simplest|easiest) )?'
+               r'(?:way|approach|method) to ')
+    match = re.match(opening + r'(?P<method>.+?)\s+because\s+(?P<reason>.+?)\.?\s*$', source.strip(), re.I)
+    if not match: return output
+    method, reason = match['method'], match['reason']
+    if len(words(method, expand=False)) < 2 or len(words(reason, expand=False)) < 4:
+        return output
+    # A resumed finite predicate makes the question-shaped span a nominal
+    # subject ("...is still unclear because...") rather than this question.
+    if re.search(r'\b(?:is|are|was|were|remains|seems|depends|matters|means)\b', method, re.I):
+        return output
+    if not re.match(r'(?:this|that|it|i|we|you|he|she|they) '
+                    r'(?:is|are|was|were|have|has|had|need|needs|want|wants|can|cannot|could|will|would)\b', reason, re.I):
+        return output
+    if re.search(r'\b(?:what|why|where|when|how|which) (?:is|are|do|does|can|could|should|will)\b|'
+                 r'\b(?:can|could|would|will|should|do|does|did) (?:you|we|i|they)\b', reason, re.I):
+        return output
+    if re.search(r'\b(?:and|but|then|so|meanwhile|however)[, ]+(?:i|we|you|he|she|they) '
+                 r'(?:will|would|can|could|must|should|am|are|is|have|has)\b', reason, re.I):
+        return output
+    if words(reason)[-1] in {'and','or','because','if','to','for','with','that','the','a','an'}:
+        return output
+    normalized = lambda value: [x for x in words(value, expand=False) if x not in {'um','uh'}]
+    if normalized(source) != normalized(output): return output
+    return output.rstrip().rstrip('.') + '?'
+
+
 def restore_terminal_nominal_emphasis(source, output):
     """Restore a source intensifier before a final noun in an aligned sentence.
 
@@ -2999,6 +3088,8 @@ def copyedit(text, generate, examples=(), known_terms=()):
                          (repair_detached_additive_fragment, 'additive_fragment'),
                          (restore_numeric_invoice_source, 'numeric_invoice_source'),
                          (restore_aligned_transfer_recipient, 'transfer_recipient'),
+                         (restore_omitted_transfer_recipient, 'omitted_transfer_recipient'),
+                         (repair_causal_method_question, 'causal_method_question'),
                          (restore_terminal_nominal_emphasis, 'terminal_nominal_emphasis'),
                          (restore_conditional_appositive_referent, 'conditional_appositive')]:
         candidate = repair(text if repair is remove_stranded_filler_comma else source, output)

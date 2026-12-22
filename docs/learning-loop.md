@@ -490,3 +490,25 @@ eleven controls remained unchanged, including useful filler cleanup and
 question punctuation. Model weights, prompts and meeting processing are unchanged.
 Broader punctuation, emphasis, uncertainty and meeting-summary issues remain
 separate open work; finite tests do not establish general accuracy.
+
+
+## Method questions with causal explanations
+
+A long question about the best way or method to do something can retain a final
+period when both copyediting and punctuation recovery miss its speech act. A
+bounded source-aligned repair adds the question mark while retaining every
+word and the causal explanation. Nominal subjects, quoted language, separate
+plans or questions, explicit boundaries and incomplete tails abstain.
+
+An accompanying recipient repair retains an omitted recipient only when all
+surviving words and quotation ownership align. It preserves ordinary hesitation
+cleanup and abstains when a prepositional recipient already survives. These
+recipient gains are synthetic development evidence. They do not establish a
+real dictation-quality improvement on their own.
+
+Complete actual development comparisons recovered one observed causal question
+and retained independent cleanup. Wait-prefixed requests, multiple question
+boundaries, nominal false questions and wider recipient rewrites remain separate
+open work. Promotion requires independent fresh meaning and latency review,
+normal release checks, rollback and idle original-audio verification without
+inserting test text. No weights or capture behavior change.

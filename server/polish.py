@@ -1269,6 +1269,8 @@ def restore_closed_qualifiers(source, output):
         (r"\bthat's allowed\b",lambda m:m[0],lambda m:''),
         (r"(?<!\w)Let's see\.(?=\s|$)",lambda m:m[0],lambda m:''),
         (r'\bor something(?:,\s*right)?\b',lambda m:'or something',lambda m:''),
+        # A terminal alternative is meaningful; embedded 'what' clauses are not this repair.
+        (r'\bor what(?=\s*[.!?]\s*$)',lambda m:'or what',lambda m:''),
         (r'\bAnd what else is there\?',lambda m:m[0],lambda m:''),
         (r'(?<!\w)All [a-z]+s, everything,',lambda m:m[0],lambda m:''),
     ]

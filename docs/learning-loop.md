@@ -512,3 +512,8 @@ boundaries, nominal false questions and wider recipient rewrites remain separate
 open work. Promotion requires independent fresh meaning and latency review,
 normal release checks, rollback and idle original-audio verification without
 inserting test text. No weights or capture behavior change.
+
+
+## Terminal alternative qualifiers
+
+A terminal “or what” can express a real alternative or uncertainty. Preserve it when its unique neighboring source context still aligns, while keeping useful article and hesitation cleanup. Embedded what-clauses, quotations, corrections, repeated tails and duplicate anchors remain separate controls. This bounded restoration does not close broader uncertainty, question-boundary or fragment cleanup work. Compare complete actual outputs and an independently reserved source gate before normal idle release and original-audio verification without application insertion.

@@ -517,3 +517,8 @@ inserting test text. No weights or capture behavior change.
 ## Terminal alternative qualifiers
 
 A terminal “or what” can express a real alternative or uncertainty. Preserve it when its unique neighboring source context still aligns, while keeping useful article and hesitation cleanup. Embedded what-clauses, quotations, corrections, repeated tails and duplicate anchors remain separate controls. This bounded restoration does not close broader uncertainty, question-boundary or fragment cleanup work. Compare complete actual outputs and an independently reserved source gate before normal idle release and original-audio verification without application insertion.
+
+
+## Repeated degree around deictic cleanup
+
+A repeated degree adverb may retain its intensity when a sentence-final here/there or over here/there is shortened. The repair requires a unique surviving clause/head context and leaves other edits intact. New fallback alignment abstains on quotations, explicit corrections, changed content heads, nonterminal deictics and duplicate contexts. This bounded mechanism does not close coordinated quantity or duration repetition, multiple identical runs, speaker stance or broader punctuation. Compare complete outputs and meaningful cleanup before a reserved source-based gate; isolated restoration tests alone are not a quality win.

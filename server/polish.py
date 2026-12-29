@@ -1685,7 +1685,25 @@ def restore_repeated_emphasis(source, output):
             while k<len(b) and b[k]==value:k+=1
             if k-j>=end-first:continue
             if (before and b[max(0,j-len(before)):j]!=before) or (not before and j!=0):continue
-            if b[k:k+len(after)]!=after:continue
+            if b[k:k+len(after)]!=after:
+                # A changed sentence-final deictic must not erase degree.
+                # Restore only the repetition, with unique surviving clause anchors.
+                if re.search(r'["“”`]|\b(?:sorry|correction|rather|instead|i mean|no)\b', source + output, re.I):continue
+                if len(before)!=2 or len(after)!=2 or after[0] in FUNCTION_WORDS:continue
+                if k>=len(b) or b[k]!=after[0]:continue
+                context=before+[match['word'].casefold(),after[0]]
+                collapsed=a[:first]+[match['word'].casefold()]+a[end:]
+                if sum(collapsed[q:q+4]==context for q in range(len(collapsed)))!=1:continue
+                if sum(b[q:q+4]==context for q in range(len(b)))!=1:continue
+                source_tail=source[src[end].end():]
+                target_tail=output[out[k].end():]
+                dropped=re.match(r'\s+(?:here|there)(?P<edge>[.!?]|$)',source_tail,re.I)
+                shortened=re.match(r'\s+over\s+(?P<place>here|there)(?P<edge>[.!?]|$)',source_tail,re.I)
+                if dropped:
+                    if not re.match(r'[.!?]|$',target_tail):continue
+                elif shortened:
+                    if not re.match(r'\s+'+shortened['place']+r'(?:[.!?]|$)',target_tail,re.I):continue
+                else:continue
             if re.search(r'[.!?;:"“”`]',output[out[j].end():out[k].start()]):continue
             matches.append((out[j].start(),out[k-1].end()))
         if len(matches)==1:

@@ -1,0 +1,20 @@
+import unittest
+import polish as p
+class DegreeContext(unittest.TestCase):
+ def check(self,s,o,w=None):self.assertEqual(p.restore_repeated_emphasis(s,o),o if w is None else w)
+ def test_dropped_deictic(self):self.check('We must be very very careful there.','We must be very careful.','We must be very very careful.')
+ def test_shortened_deictic(self):self.check('We must be very, very critical over here.','We must be very critical here.','We must be very, very critical here.')
+ def test_really(self):self.check('We must be really really cautious over there.','We must be really cautious there.','We must be really really cautious there.')
+ def test_cleanup(self):self.check('Um, we we must be very very careful there.','We must be very careful.','We must be very very careful.')
+ def test_no_tail(self):self.check('We must be very very careful','We must be very careful','We must be very very careful')
+ def test_nonterminal(self):self.check('We must be very very careful there with the archive.','We must be very careful with the archive.')
+ def test_changed_head(self):self.check('We must be very very careful there.','We must be very cautious.')
+ def test_new_location(self):self.check('We must be very very careful over here.','We must be very careful there.')
+ def test_quoted(self):self.check('She said "we must be very very careful there".','She said "we must be very careful".')
+ def test_correction(self):self.check('Correction, we must be very very careful there.','We must be very careful.')
+ def test_duplicate(self):self.check('We must be very very careful there. We must be very careful here.','We must be very careful. We must be very careful here.')
+ def test_cross_boundary(self):self.check('We must be very very careful there.','We must be very. Careful.')
+ def test_plain(self):self.check('We must be very careful there.','We must be very careful.')
+ def test_ordinary_stutter(self):self.check('We we must be careful there.','We must be careful.')
+ def test_existing(self):self.check('We must be very very careful here.','We must be very careful here.','We must be very very careful here.')
+if __name__=='__main__':unittest.main()

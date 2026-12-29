@@ -1,6 +1,6 @@
 {
   "files": {
-    "VERSION": "515d508a2afc33be37ec44dbae2684355c3df7ddd3dc1a169bcad7ed7ff67615",
+    "VERSION": "3f18c632371484e3df52dce33f8e6e4ee3841212780cf7e4af3eb71c7f0a0763",
     "client/Info.plist": "627e3ed0ced44dc193d299c9b3c6d9e6c2331c697f84fd4e8679b6c63ae2f33b",
     "client/Package.swift": "6dada9cbfe9638672b002021addb5c5980c19e09361de40bf9d89d49d107b00c",
     "client/Sources/VFTests/AudioUploadTests.swift": "1bd8f3580878381507e4d23ede7f5ff16b90d7fc1ff05f1adf068b7c5298328e",
@@ -73,7 +73,7 @@
     "docs/DICTATION-REPAIR.md": "55f1615670520aa09bcbcc9cff953ad8d672e86883adcdf80f2b86ffce44a4a2",
     "docs/OPERATIONS.md": "65128c46d1a09519ef4bc065642a344b17da75e4dba46f2ced0a9c4b052195aa",
     "docs/SETUP.md": "6bbd0153f9ac6fe01e2deb8120d6f6bfdf774719bd058602c9551906ba503e19",
-    "docs/learning-loop.md": "e94b360ced26cee29e8dd49e31a0def9a8b04f0909ac4375293285bce7b65461",
+    "docs/learning-loop.md": "8f6eb42a9f3a661a0873b94f28caaca878fa64e02a6d7b1221b3dd941a4d4c20",
     "remote-agent/Package.swift": "ba75109e10980531850f84dbfc097c2159489eff727561a6ddcd1b68d48d0058",
     "remote-agent/Sources/vfinsert/AgentProtocol.swift": "188d292bea7548735020182a99c9b5354565221cec92a50e9d4f1b91870861ab",
     "remote-agent/Sources/vfinsert/CaptureDestination.swift": "b1e711b6fadd1af392d86336d56127b352fc55f5f1e0b15e6515e88aba3ac07f",
@@ -110,7 +110,7 @@
     "server/inference_worker.py": "5b3f43b88c2abedc25cfd6d3575aea819b0650aa92a28ce8ce24373a43cc4525",
     "server/learning.py": "d9f1b5e1060d1581145ec1895a26fd45a396fff5e7b4896ebe47aa4eed8c8b56",
     "server/meeting_quality.py": "e0c0e925d44271231e01cb2c546b89e2074c3ad319cca1106885f5d6e48ca4fd",
-    "server/polish.py": "e31b98e00d05e9c4851fa0c6c8b1cfd088bad6552ecc64a944b9fa2d74435be7",
+    "server/polish.py": "b4c897116a863077ddde76f9cb43bbb2b4f06d76230042429806005af1562505",
     "server/requirements-diarize-lock.txt": "0634e2a6fd432ff6ae82b3cf7d045dcb963f07b5fea0599f9a85e3f18c805f15",
     "server/requirements-lock.txt": "52f6c853921d29a55dfebcaea9e77b5ab99f92ccea7baf0a92b31b0132af99ff",
     "server/requirements.txt": "bb12900b14f541ac611c731cd4fa89f5f1cbfc91514b1f17009929746378c394",
@@ -124,6 +124,7 @@
     "server/test_coordinated_predicate.py": "64331fdbe426cc925d2b81729b700ab63de108156b6f59f810b08d793626af96",
     "server/test_coordinated_update.py": "82a6534ca3c60089f98359398d13e2403a87d1d1c8426fc46b95781c6ad3622a",
     "server/test_current_fact.py": "d05924e0618c6c55df80810dbe2e1fdeabeef24e7ea2c679a718060e3b02290a",
+    "server/test_degree_context.py": "81ccbe73b873517cefa477e57eea407968f90a7e8917c96febf6d7b3859db4c0",
     "server/test_deletion_instructions.py": "71d5044fe82f7932382a921fa2a0d22ef911d501079d5073699ce6c6a5bee3e3",
     "server/test_deploy_release.py": "e0c6b3d69a8d56973059f7e4c9ca22bf21fd955cff8dae745c90c69ee28ab0af",
     "server/test_device_state.py": "6ca21e0782f1646f9270bf3ded5df4bf675507a6e392644a4371fa58da2f2e3f",

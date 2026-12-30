@@ -522,3 +522,8 @@ A terminal “or what” can express a real alternative or uncertainty. Preserve
 ## Repeated degree around deictic cleanup
 
 A repeated degree adverb may retain its intensity when a sentence-final here/there or over here/there is shortened. The repair requires a unique surviving clause/head context and leaves other edits intact. New fallback alignment abstains on quotations, explicit corrections, changed content heads, nonterminal deictics and duplicate contexts. This bounded mechanism does not close coordinated quantity or duration repetition, multiple identical runs, speaker stance or broader punctuation. Compare complete outputs and meaningful cleanup before a reserved source-based gate; isolated restoration tests alone are not a quality win.
+
+
+## Operational compound noun heads
+
+A determined operational compound names its head: a credit hold is not simply credit. Bounded restoration preserves hold/check/review/alert after the supported fraud/credit/payment/security/compliance modifiers when neighboring source and output contexts align uniquely. Existing quotation and correction exclusions remain. Test ordinary stutter cleanup, explicit noun replacements, command boundaries and duplicate contexts alongside complete output comparisons. Quoted, undetermined, paraphrased and boundary-ambiguous compounds remain separate mechanisms; restoring an omitted head does not establish recognition accuracy or close the broader item.

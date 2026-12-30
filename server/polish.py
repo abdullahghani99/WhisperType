@@ -1263,6 +1263,9 @@ def restore_closed_qualifiers(source, output):
     if re.search(r'["“”`]|\b(?:sorry|correction|instead|rather|i mean)\b', source, re.I): return output
     token = r"[^\W_]+(?:['’][^\W_]+)*"
     patterns = [
+        # A determined operational compound denotes the head, not just its type.
+        (r'\b(?P<det>a|an|the|this|that|these|those)\s+(?P<kind>fraud|credit|payment|security|compliance)\s+(?P<head>hold|check|review|alert)\b',
+         lambda m:m[0], lambda m:m['det']+' '+m['kind']),
         (r'\b(?P<s>best|worst) of the (?P=s)\b', lambda m:m[0], lambda m:m['s']),
         (r'\ball the time\b', lambda m:m[0], lambda m:''),
         (r'\bfor a while now\b', lambda m:m[0], lambda m:''),

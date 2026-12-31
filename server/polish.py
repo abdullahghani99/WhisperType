@@ -2923,6 +2923,43 @@ def restore_omitted_transfer_recipient(source, output):
     return output[:position] + hit['person'] + ' ' + output[position:]
 
 
+def repair_wait_prefixed_question(source, output):
+    """Keep a wait-prefixed inverted question's terminal question mark.
+
+    Only a single lexically aligned sentence qualifies. Nominal reports,
+    quotations, corrections, unfinished tails and independent statement pivots
+    abstain; this does not split unpunctuated multi-question utterances.
+    """
+    if re.search(r'[!?؟？:;\n\"“”`()\[\]]', source + output): return output
+    if re.search(r"(?<!\w)[‘']|[’'](?!\w)", source + output): return output
+    if not re.fullmatch(r'[^.]+\.?\s*', source) or not re.fullmatch(r'[^.]+\.\s*', output):
+        return output
+    prefix = r'^\s*wait[, ]+(?=(?:can|could|would|will|should|do|does|did|is|are|have|has|was|were) (?:you|we|i|he|she|they|it|this|that|these|those)\b)'
+    for value in (source, output):
+        match = re.match(prefix, value, re.I)
+        if not match: return output
+        body = value[match.end():]
+        if not local_question_kind(body): return output
+        if re.search(r'\b(?:sorry|correction|instead|rather|i mean|rephrase|'
+                     r'said|says|asked|told|wrote|quote|question|heading|title)\b', body, re.I):
+            return output
+        if re.search(r'\b(?:is|was) (?:what|my|our|your|his|her|their)\b|'
+                     r'\b(?:and|but|then|so)[, ]+(?:i|we|you|he|she|they|it) '
+                     r'(?:will|would|can|could|must|should|am|are|is|have|has|need|want)\b', body, re.I):
+            return output
+        # A question-shaped nominal subject may resume with a reporting or
+        # evaluative predicate. These ambiguous forms must not gain a question.
+        if re.search(r'\b(?:seems?|appears?|looks?|sounds?|needs?|requires?|'
+                     r'would be|could be|will be)\b|'
+                     r'\b(?:has|have|had)(?: already| now| just)? been\b|'
+                     r'\b(?:is|are|was|were) (?:ideal|easy|hard|difficult|simple|possible|necessary|useful|enough)\b', body, re.I):
+            return output
+        if words(body)[-1] in {'and','or','because','if','to','for','with','that','the','a','an'}:
+            return output
+    if words(source, expand=False) != words(output, expand=False): return output
+    return output.rstrip()[:-1] + '?'
+
+
 def repair_causal_method_question(source, output):
     """Punctuate one aligned method question with a following causal reason.
 
@@ -3113,6 +3150,7 @@ def copyedit(text, generate, examples=(), known_terms=()):
                          (restore_aligned_transfer_recipient, 'transfer_recipient'),
                          (restore_omitted_transfer_recipient, 'omitted_transfer_recipient'),
                          (repair_causal_method_question, 'causal_method_question'),
+                         (repair_wait_prefixed_question, 'wait_prefixed_question'),
                          (restore_terminal_nominal_emphasis, 'terminal_nominal_emphasis'),
                          (restore_conditional_appositive_referent, 'conditional_appositive')]:
         candidate = repair(text if repair is remove_stranded_filler_comma else source, output)

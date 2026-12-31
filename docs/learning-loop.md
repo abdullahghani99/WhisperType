@@ -527,3 +527,8 @@ A repeated degree adverb may retain its intensity when a sentence-final here/the
 ## Operational compound noun heads
 
 A determined operational compound names its head: a credit hold is not simply credit. Bounded restoration preserves hold/check/review/alert after the supported fraud/credit/payment/security/compliance modifiers when neighboring source and output contexts align uniquely. Existing quotation and correction exclusions remain. Test ordinary stutter cleanup, explicit noun replacements, command boundaries and duplicate contexts alongside complete output comparisons. Quoted, undetermined, paraphrased and boundary-ambiguous compounds remain separate mechanisms; restoring an omitted head does not establish recognition accuracy or close the broader item.
+
+
+## Wait-prefixed question punctuation
+
+A single lexically aligned sentence beginning with “Wait” and auxiliary–subject inversion can retain its interrogative punctuation after conservative recovery. The bounded repair preserves the whole utterance, including causal explanations, uncertainty and emphasis. It abstains on quotations, correction wording, nominal reporting/evaluative predicates, unfinished tails and independent statement continuations. It does not infer internal boundaries for long multi-question passages or establish general fragment-cleanup correctness.

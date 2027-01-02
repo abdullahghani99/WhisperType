@@ -532,3 +532,10 @@ A determined operational compound names its head: a credit hold is not simply cr
 ## Wait-prefixed question punctuation
 
 A single lexically aligned sentence beginning with “Wait” and auxiliary–subject inversion can retain its interrogative punctuation after conservative recovery. The bounded repair preserves the whole utterance, including causal explanations, uncertainty and emphasis. It abstains on quotations, correction wording, nominal reporting/evaluative predicates, unfinished tails and independent statement continuations. It does not infer internal boundaries for long multi-question passages or establish general fragment-cleanup correctness.
+
+
+## Completed actions after a request recap
+
+A generic “which I did” can conceal a separately stated completed action and imply that every requested action was performed. For a uniquely aligned simple request, expand that recap from the explicit source completion clause, retaining its recipient and emphatic auxiliary. Require an absent second predicate and an aligned following boundary so actions moved into another sentence are not duplicated. Keep valid duplicate-action cleanup, already complete rewrites, reported and conditional frames, retractions, uncertainty and changed actors as controls.
+
+This closes only the aligned simple-request recap mechanism. Wider request heads, negated or uncertain action clauses, mixed actors and same-verb distinct objects remain separate work. Compare complete model outputs and useful cleanup, then reserve independent sources before promotion. Preserve the original recording for idle no-insertion verification; no new generation call, model prompt or weight change is required.

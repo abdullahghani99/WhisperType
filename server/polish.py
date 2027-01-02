@@ -3079,6 +3079,69 @@ def restore_conditional_appositive_referent(source, output):
     return output[:position]+phrase+output[position:]
 
 
+def restore_completed_action_recap(source, output):
+    """Expand a unique collapsed request recap from explicit performed actions.
+
+    Never infer completion from the requested actions. Copy the source's whole
+    first-person completion clause, retaining its emphatic auxiliary. Leave
+    duplicate recap cleanup and already complete rewrites alone.
+    """
+    # Retractions and quoted accounts need discourse interpretation, not local
+    # restoration. Apostrophes in unrelated contractions are not quotation.
+    if re.search(r'[“”"`]', source + output): return output
+    if re.search(r"\b(?:sorry|actually|correction|rather|instead)\b|\b(?:did not|didn't|didn’t)\b", source, re.I):
+        return output
+    if len(re.findall(r'\bwhich I did\b', source, re.I)) != 1: return output
+    if len(re.findall(r'\bwhich I did\b', output, re.I)) != 1: return output
+    past = {'create':'created', 'draft':'drafted', 'prepare':'prepared',
+            'write':'wrote', 'build':'built', 'submit':'submitted', 'send':'sent',
+            'email':'emailed', 'upload':'uploaded', 'file':'filed',
+            'print':'printed', 'save':'saved', 'deliver':'delivered',
+            'forward':'forwarded', 'share':'shared'}
+    pattern = (r'(?P<head>[^.!?\n]+),\s*which I did '
+               r'(?P<first>[A-Za-z]+(?: [A-Za-z]+){1,8}) and '
+               r'(?P<second>[A-Za-z]+(?: [A-Za-z]+){1,12})\.')
+    matches = list(re.finditer(pattern, source, re.I))
+    if len(matches) != 1: return output
+    a = matches[0]
+    first = a['first'].split(); second = a['second'].split()
+    if first[0].lower() not in past: return output
+    if second[0].lower() not in past.values(): return output
+    if second[0].lower() == past[first[0].lower()]: return output
+    if re.search(r'\b(?:if|unless|not|never|only|maybe|perhaps|think|thought|might|may|could|would|should|will|whether|but|said|says|told|reported|claimed)\b', a[0], re.I):
+        return output
+    if re.search(r'\b(?:I|we|you|he|she|they)\b', a['first'] + ' ' + a['second'], re.I): return output
+    # An exact repeat of the first performed action anchors it in the request.
+    # No such evidence is assumed for other actions that were merely requested.
+    request = re.search(r'\basked me to (.+)$', a['head'], re.I)
+    if not request or not re.search(r'(?<!\w)' + re.escape(a['first']) + r'(?!\w)', request[1], re.I):
+        return output
+    # A preceding report or hypothetical can change who asserts completion.
+    # Restrict this local rule to a simple request subject, optionally after a
+    # closed temporal adjunct; wider reporting frames remain separate work.
+    frame = (r"\s*(?:(?:(?:an?|[0-9]+) (?:minute|hour|day|week|month)s?"
+             r"(?: or (?:two|three|[0-9]+))? ago|earlier|today|yesterday),\s*)?"
+             r"(?:(?:the|my|our) )?[A-Za-z]+ asked me to .+")
+    if not re.fullmatch(frame, a['head'], re.I): return output
+    def anchor(text):
+        return [w for w in re.findall(r"[A-Za-z]+|[0-9]+", text.casefold())
+                if w not in ('a','an','the')]
+    targets = list(re.finditer(r'(?P<head>[^.!?\n]+),\s*which I did\.', output, re.I))
+    targets = [b for b in targets if anchor(b['head']) == anchor(a['head'])]
+    if len(targets) != 1: return output
+    b = targets[0]
+    # The model may have moved the completed actions into a separate sentence.
+    # Do not duplicate those actions or overwrite a different trailing boundary.
+    if re.search(r'\b' + re.escape(second[0]) + r'\b', output, re.I): return output
+    source_tail = anchor(source[a.end():])
+    output_tail = anchor(output[b.end():])
+    if source_tail[:3] != output_tail[:3]: return output
+    # Preserve the accepted request wording, but replace its ambiguous generic
+    # completion with exactly the explicitly performed source clause.
+    replacement = b['head'].rstrip() + '. I did ' + a['first'] + ', and I ' + a['second'] + '.'
+    return output[:b.start()] + replacement + output[b.end():]
+
+
 def copyedit(text, generate, examples=(), known_terms=()):
     output, diagnostics = _copyedit(text, generate, examples, known_terms)
     source = clean_stutters(text)
@@ -3152,7 +3215,8 @@ def copyedit(text, generate, examples=(), known_terms=()):
                          (repair_causal_method_question, 'causal_method_question'),
                          (repair_wait_prefixed_question, 'wait_prefixed_question'),
                          (restore_terminal_nominal_emphasis, 'terminal_nominal_emphasis'),
-                         (restore_conditional_appositive_referent, 'conditional_appositive')]:
+                         (restore_conditional_appositive_referent, 'conditional_appositive'),
+                         (restore_completed_action_recap, 'completed_action_recap')]:
         candidate = repair(text if repair is remove_stranded_filler_comma else source, output)
         reason = rejection_reason(source, candidate, known_terms) if candidate != output else None
         if candidate != output and reason == 'content_or_order' and repair is repair_conditional_restart:
